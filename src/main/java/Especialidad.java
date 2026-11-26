@@ -1,6 +1,6 @@
 public enum Especialidad {
 	RADIOLOGO,
 	CABECERA,
-	TITULO DE WALLAPOP,
+	TITULO_DE_WALLAPOP,
 	CARDIOLOGO
 }
