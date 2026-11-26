@@ -1,6 +1,6 @@
 import java.time.LocalDateTime;
 
-public class Cita {
+public abstract class Cita {
 
 	private LocalDateTime fechaHora;
 	private int duracionMin;

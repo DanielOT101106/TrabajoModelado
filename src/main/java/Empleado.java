@@ -1,6 +1,6 @@
 import java.util.Date;
 
-public class Empleado extends Persona {
+public abstract class Empleado extends Persona {
 
 	private String idEmpleado;
 	private Date fechaAlta;
