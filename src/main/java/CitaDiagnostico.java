@@ -1,6 +1,9 @@
-import java.util.List;
+import java.util.*;
 
 public class CitaDiagnostico extends Cita {
+
+	Doctor doctor;
+	Collection<Diagnostico> diagnosticos;
 
 	/**
 	 * 
@@ -11,8 +14,8 @@ public class CitaDiagnostico extends Cita {
 		throw new UnsupportedOperationException();
 	}
 
-	public List<Patologia> obtenerPatologia() {
-		// TODO - implement CitaDiagnostico.obtenerPatologia
+	public List<Patologia> obtenerPatologias() {
+		// TODO - implement CitaDiagnostico.obtenerPatologias
 		throw new UnsupportedOperationException();
 	}
 

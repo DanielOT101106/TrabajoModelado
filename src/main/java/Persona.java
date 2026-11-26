@@ -6,6 +6,6 @@ public abstract class Persona {
 	private String nombre;
 	private String apellidos;
 	private Date fechaNacimiento;
-	private int telefono;
+	private String telefono;
 
 }
