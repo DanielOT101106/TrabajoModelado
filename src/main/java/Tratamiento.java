@@ -8,6 +8,27 @@ public class Tratamiento {
 	private Date fechaInicio;
 	private Date fechaFin;
 
+
+	public void setFechas(String fechaInicio, String fechaFin) {
+		if(fechaInicio != null){
+			Date fechaIni = Fechas.parsear(fechaInicio);
+			this.fechaInicio = fechaIni;
+		}
+		if(fechaFin != null){
+			Date fechaEnd = Fechas.parsear(fechaFin);
+			this.fechaFin = fechaEnd;
+		}
+	}
+
+	public Date getFechaInicio() {
+		return fechaInicio;
+	}
+
+	public Date getFechaFin() {
+		return fechaFin;
+	}
+
+
 	/**
 	 * 
 	 * @param m

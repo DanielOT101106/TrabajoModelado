@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.*;
 
 public class HistorialClinico {
@@ -6,8 +7,6 @@ public class HistorialClinico {
 	Collection<Diagnostico> diagnosticos;
 	private String numeroHistoria;
 	private Date fechaApertura;
-	private Patologia[] enfermedadesActivas;
-	private Patologia[] enfermedadesPasadas;
 
 	private static final Set<String> usados = new HashSet<>();
 	private static final Random random = new Random();
@@ -27,6 +26,24 @@ public class HistorialClinico {
 		this.numeroHistoria = generarNumero();
 	}
 
+	public List<Patologia> getPatologiasActivas() {
+		return diagnosticos.stream()
+				.filter(d -> d.getFechaFin() == null
+						|| !d.getFechaFin().before(new Date()))
+				.map(Diagnostico::getPatologia)
+				.distinct()
+				.toList();
+	}
+
+	public List<Patologia> getPatologiasPasadas() {
+		return diagnosticos.stream()
+				.filter(d -> d.getFechaFin() != null
+						&& d.getFechaFin().after(new Date()))
+				.map(Diagnostico::getPatologia)
+				.distinct()
+				.toList();
+	}
+
 	/**
 	 * 
 	 * @param d
@@ -35,6 +52,8 @@ public class HistorialClinico {
 		// TODO - implement HistorialClinico.registrarDiagnostico
 		throw new UnsupportedOperationException();
 	}
+
+
 
 	/**
 	 * 

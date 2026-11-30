@@ -1,4 +1,5 @@
 import java.util.Date;
+import java.util.Objects;
 
 public class Diagnostico {
 
@@ -12,13 +13,64 @@ public class Diagnostico {
 	private EstadoEnfermedad estado;
 	private Date fechaFin;
 
+    Diagnostico(HistorialClinico hc, CitaDiagnostico cd, Patologia p, Tratamiento t, String f, String s, String o, EstadoEnfermedad est) {
+		this.historial = hc;
+		this.citadDiagnostico = cd;
+		this.patologia = p;
+		this.tratamiento = t;
+		this.fecha = Fechas.parsear(f);
+		this.sintomas = s;
+		this.observaciones = o;
+		this.estado = est;
+	}
+
+	public void cerrar() {
+		cerrar(this.tratamiento.getFechaFin());
+	}
 	/**
-	 * 
+	 *
 	 * @param fechaFin
 	 */
 	public void cerrar(Date fechaFin) {
-		// TODO - implement Diagnostico.cerrar
-		throw new UnsupportedOperationException();
+
+		this.fechaFin = fechaFin;
 	}
 
+    public Date getFechaFin() {
+        return fechaFin;
+    }
+
+    public EstadoEnfermedad getEstado() {
+        return estado;
+    }
+
+    public String getObservaciones() {
+        return observaciones;
+    }
+
+    public String getSintomas() {
+        return sintomas;
+    }
+
+    public Date getFecha() {
+        return fecha;
+    }
+
+	public Patologia getPatologia() {
+		return patologia;
+	}
+
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof Diagnostico d)) return false;
+		return Objects.equals(patologia, d.patologia)
+				&& Objects.equals(fecha, d.fecha);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(patologia, fecha);
+	}
 }
