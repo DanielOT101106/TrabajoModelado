@@ -3,15 +3,21 @@ import java.util.*;
 public class CatalogoPatologias {
 
 	Collection<Patologia> patologias;
+	private static CatalogoPatologias instancia;
 
 	private CatalogoPatologias() {
-		// TODO - implement CatalogoPatologias.CatalogoPatologias
-		throw new UnsupportedOperationException();
+		patologias = new ArrayList<>();
+	}
+
+	private CatalogoPatologias(Collection<Patologia> p) {
+		patologias = p;
 	}
 
 	public static CatalogoPatologias getInstancia() {
-		// TODO - implement CatalogoPatologias.getInstancia
-		throw new UnsupportedOperationException();
+		if(instancia == null) {
+			instancia = new CatalogoPatologias();
+		}
+		return instancia;
 	}
 
 	/**
@@ -19,8 +25,21 @@ public class CatalogoPatologias {
 	 * @param name
 	 */
 	public Patologia buscar(String name) {
-		// TODO - implement CatalogoPatologias.buscar
-		throw new UnsupportedOperationException();
+		for(Patologia p : patologias) {
+			if(Normalizador.normalizar(name).equals(Normalizador.normalizar(p.getName()))){
+				return p;
+			}
+		}
+		return null;
+	}
+
+	public Patologia buscar(Patologia s) {
+		for(Patologia p : patologias) {
+			if(Normalizador.normalizar(s.getName()).equals(Normalizador.normalizar(p.getName()))){
+				return p;
+			}
+		}
+		return null;
 	}
 
 	/**

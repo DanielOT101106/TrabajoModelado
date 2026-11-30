@@ -1,6 +1,6 @@
 import java.util.*;
 
-public abstract class Empleado /*extends Persona*/ {
+public abstract class Empleado extends Persona {
 
 	Collection<CitaTratamiento> citasTratamiento;
 	private String idEmpleado;

@@ -16,12 +16,17 @@ public class Diagnostico {
     Diagnostico(HistorialClinico hc, CitaDiagnostico cd, Patologia p, Tratamiento t, String f, String s, String o, EstadoEnfermedad est) {
 		this.historial = hc;
 		this.citadDiagnostico = cd;
-		this.patologia = p;
 		this.tratamiento = t;
 		this.fecha = Fechas.parsear(f);
 		this.sintomas = s;
 		this.observaciones = o;
 		this.estado = est;
+
+		if(CatalogoPatologias.getInstancia().patologias.contains(p)) {
+			this.patologia = p;
+		} else  {
+			throw new RuntimeException("Esta patologia no existe en nuestro sistema, revise la base de datos y escoja otra");
+		}
 	}
 
 	public void cerrar() {
