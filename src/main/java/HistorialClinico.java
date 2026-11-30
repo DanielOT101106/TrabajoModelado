@@ -31,7 +31,6 @@ public class HistorialClinico {
 				.filter(d -> d.getFechaFin() == null
 						|| !d.getFechaFin().before(new Date()))
 				.map(Diagnostico::getPatologia)
-				.distinct()
 				.toList();
 	}
 
@@ -40,7 +39,6 @@ public class HistorialClinico {
 				.filter(d -> d.getFechaFin() != null
 						&& d.getFechaFin().after(new Date()))
 				.map(Diagnostico::getPatologia)
-				.distinct()
 				.toList();
 	}
 
@@ -49,8 +47,7 @@ public class HistorialClinico {
 	 * @param d
 	 */
 	public void registrarDiagnostico(Diagnostico d) {
-		// TODO - implement HistorialClinico.registrarDiagnostico
-		throw new UnsupportedOperationException();
+		this.diagnosticos.add(d);
 	}
 
 
@@ -60,13 +57,24 @@ public class HistorialClinico {
 	 * @param p
 	 */
 	public boolean tieneActiva(Patologia p) {
-		// TODO - implement HistorialClinico.tieneActiva
-		throw new UnsupportedOperationException();
+		return getPatologiasActivas().contains(p);
 	}
 
 	@Override
 	public String toString() {
 		return "|| Historial Clinico de " + this.paciente.getNombre() + "||" + "Apertura en: " + this.fechaApertura + "Diagnosticos:" + this.diagnosticos;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof HistorialClinico hc)) return false;
+		return Objects.equals(numeroHistoria, hc.numeroHistoria);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(numeroHistoria);
 	}
 
 }
