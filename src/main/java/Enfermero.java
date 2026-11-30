@@ -2,12 +2,20 @@ public class Enfermero extends Empleado {
 
 	private String unidad;
 
-	public void atencerCita() {
-		// TODO - implement Enfermero.atencerCita
+	/**
+	 * 
+	 * @param c
+	 */
+	public void atenderCita(CitaTratamiento c) {
+		// TODO - implement Enfermero.atenderCita
 		throw new UnsupportedOperationException();
 	}
 
-	public void administrarMedicacion() {
+	/**
+	 * 
+	 * @param t
+	 */
+	public void administrarMedicacion(Tratamiento t) {
 		// TODO - implement Enfermero.administrarMedicacion
 		throw new UnsupportedOperationException();
 	}
