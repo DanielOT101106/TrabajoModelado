@@ -4,5 +4,6 @@ public class Patologia {
 	private String name;
 	private String descripcion;
 	private Urgencia urgencia;
+	private CategoriaGeneral categoriaGeneral;
 
 }
