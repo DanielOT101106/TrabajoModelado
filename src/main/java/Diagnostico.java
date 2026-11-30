@@ -39,6 +39,7 @@ public class Diagnostico {
 	public void cerrar(Date fechaFin) {
 
 		this.fechaFin = fechaFin;
+		this.estado = EstadoEnfermedad.SUPERADA;
 	}
 
     public Date getFechaFin() {
@@ -46,7 +47,7 @@ public class Diagnostico {
     }
 
     public EstadoEnfermedad getEstado() {
-        if(estado == EstadoEnfermedad.CRONICA) {
+        if(estado != null) {
 			return estado;
 		} else {
 
