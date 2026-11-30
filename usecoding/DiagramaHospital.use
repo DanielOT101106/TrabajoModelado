@@ -1,0 +1,240 @@
+model Hospital
+
+-- ==========================================
+-- ENUMERACIONES
+-- ==========================================
+
+enum Especialidad {
+  RADIOLOGO,
+  MEDICINA_GENERAL,
+  CARDIOLOGO,
+  TRAUMATOLOGO
+}
+
+enum EstadoEnfermedad {
+  ACTIVA,
+  CRONICA,
+  SUPERADA
+}
+
+enum EstadoCita {
+  PROGRAMADA,
+  REALIZADA,
+  CANCELADA
+}
+
+enum Urgencia {
+  BAJA,
+  MEDIA,
+  ALTA
+}
+
+-- ==========================================
+-- CLASES
+-- ==========================================
+
+class Persona
+attributes
+  dni : String
+  nombre : String
+  apellidos : String
+  fechaNacimiento : String -- USE no tiene tipo Date nativo por defecto (se suele usar String o Integer, o un dataType)
+  telefono : String
+end
+
+class Paciente < Persona
+operations
+  SolicitarCita()
+end
+
+class Empleado < Persona
+attributes
+  idEmpleado : String
+  fechaAlta : String
+end
+
+class Doctor < Empleado
+attributes
+  especialidad : Especialidad
+operations
+  realizarDiagnostico(c : CitaDiagnostico, h : HistorialClinico) : Diagnostico
+end
+
+class Enfermero < Empleado
+attributes
+  unidad : String
+operations
+  atenderCita(c : CitaTratamiento)
+  administrarMedicacion(t : Tratamiento)
+end
+
+class HistorialClinico
+attributes
+  numeroHistoria : String
+  fechaApertura : String
+  -- Los atributos derivados (/enfermedadesActivas y /enfermedadesPasadas)
+  -- en USE se suelen definir en la sección constraints/derived o como operaciones de consulta
+operations
+  registrarDiagnostico(d : Diagnostico)
+  tieneActiva(p : Patologia) : Boolean
+end
+
+class Diagnostico
+attributes
+  fecha : String
+  sintomas : Sequence(String)
+  observaciones : String
+  estado : EstadoEnfermedad
+  fechaFin : String
+operations
+  cerrar(fechaFin : String)
+end
+
+class Patologia
+attributes
+  name : String
+  descripcion : String
+  urgencia : Urgencia
+end
+
+class CatalogoPatologias
+operations
+  buscar(name : String) : Patologia
+  anadirPatologia(p : Patologia)
+end
+
+class Tratamiento
+attributes
+  fechaInicio : String
+  fechaFin : String
+operations
+  anadirMedicamento(m : Medicamento)
+end
+
+class Medicamento
+attributes
+  nombre : String
+  requiereReceta : Boolean
+end
+
+class CatalogoMedicamentos
+operations
+  buscar(name : String) : Medicamento
+  anadirMedicamento(m : Medicamento)
+end
+
+class Cita
+attributes
+  fechaHora : String
+  duracionMin : Integer
+  estado : EstadoCita
+operations
+  cancelar()
+  reprogramar(fechaHora : String)
+end
+
+class CitaDiagnostico < Cita
+operations
+  registrarDiagnostico(d : Diagnostico)
+  obtenerPatologias() : Sequence(Patologia)
+end
+
+class CitaTratamiento < Cita
+end
+
+class Sala
+attributes
+  nombre : String
+  planta : Integer
+end
+
+class GestorSalas
+operations
+  GestorSalas()
+  getInstancia() : GestorSalas
+  buscar(nombre : String) : Sala
+  anadirSala(s : Sala)
+end
+
+-- ==========================================
+-- ASOCIACIONES, AGREGACIONES Y COMPOSICIONES
+-- ==========================================
+
+-- Relación Paciente - HistorialClinico (Composición)
+composition PacienteHistorial between
+  Paciente[1] role paciente
+  HistorialClinico[1] role historial
+end
+
+-- Relación HistorialClinico - Diagnostico (Composición)
+composition HistorialDiagnosticos between
+  HistorialClinico[1] role historial
+  Diagnostico[0..*] role diagnosticos
+end
+
+-- Relación Diagnostico - Patologia
+association DiagnosticoPatologia between
+  Diagnostico[0..*] role diagnosticos
+  Patologia[1] role patologia
+end
+
+-- Relación CatalogoPatologias - Patologia (Composición)
+composition CatalogoContienePatologias between
+  CatalogoPatologias[1] role catalogo
+  Patologia[0..*] role patologias
+end
+
+-- Relación Diagnostico - Tratamiento (Composición)
+composition DiagnosticoTratamiento between
+  Diagnostico[1] role diagnostico
+  Tratamiento[0..1] role tratamiento
+end
+
+-- Relación Tratamiento - Medicamento
+association TratamientoMedicamento between
+  Tratamiento[0..*] role tratamiento
+  Medicamento[0..*] role medicamentos
+end
+
+-- Relación CatalogoMedicamentos - Medicamento (Composición)
+composition CatalogoContieneMedicamentos between
+  CatalogoMedicamentos[1] role catalogo
+  Medicamento[0..*] role medicamentos
+end
+
+-- Relación Paciente - Cita
+association PacienteCitas between
+  Paciente[1] role paciente
+  Cita[0..*] role citas
+end
+
+-- Relación Sala - Cita
+association SalaCitas between
+  Sala[1] role sala
+  Cita[0..*] role citas
+end
+
+-- Relación GestorSalas - Sala (Composición)
+composition GestorContieneSalas between
+  GestorSalas[1] role gestor
+  Sala[0..*] role salas
+end
+
+-- Relación Doctor - CitaDiagnostico
+association DoctorCitas between
+  Doctor[1] role doctor
+  CitaDiagnostico[0..*] role citasDiagnostico
+end
+
+-- Relación Empleado - CitaTratamiento
+association EmpleadoCitasTratamiento between
+  Empleado[1..*] role empleados
+  CitaTratamiento[0..*] role citasTratamiento
+end
+
+-- Relación CitaDiagnostico - Diagnostico
+association CitaGeneraDiagnostico between
+  CitaDiagnostico[1] role citaDiagnostico
+  Diagnostico[0..*] role diagnosticos
+end
+
