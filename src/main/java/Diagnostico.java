@@ -46,7 +46,19 @@ public class Diagnostico {
     }
 
     public EstadoEnfermedad getEstado() {
-        return estado;
+        if(estado == EstadoEnfermedad.CRONICA) {
+			return estado;
+		} else {
+
+			if(fechaFin == null) {
+				return EstadoEnfermedad.ACTIVA;
+			} else  {
+				return EstadoEnfermedad.SUPERADA;
+			}
+
+		}
+
+
     }
 
     public String getObservaciones() {
