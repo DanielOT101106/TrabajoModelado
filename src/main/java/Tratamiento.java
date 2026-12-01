@@ -53,4 +53,17 @@ public class Tratamiento {
 		citasTratamiento.add(c);
 	}
 
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof Tratamiento t)) return false;
+		return (fechaInicio.equals(t.fechaInicio) && fechaFin.equals(t.fechaFin) && diagnostico.equals(t.diagnostico) &&  citasTratamiento.equals(t.citasTratamiento) &&  medicamentos.equals(t.medicamentos));
+
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.fechaInicio, this.fechaFin, this.diagnostico, this.citasTratamiento,this.medicamentos);
+	}
+
 }

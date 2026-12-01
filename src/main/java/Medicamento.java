@@ -1,3 +1,5 @@
+import java.util.Objects;
+
 public class Medicamento {
 
 	CatalogoMedicamentos catalogo;
@@ -23,6 +25,19 @@ public class Medicamento {
 
 	public void setRequiereReceta(boolean requiereReceta) {
 		this.requiereReceta = requiereReceta;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof Medicamento m)) return false;
+		return Objects.equals(Normalizador.normalizar(nombre), Normalizador.normalizar(m.nombre));
+
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(Normalizador.normalizar(nombre));
 	}
 
 }
