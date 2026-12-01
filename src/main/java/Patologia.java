@@ -13,6 +13,7 @@ public class Patologia {
 		this.name = name;
 		this.descripcion = descripcion;
 		this.categoriaGeneral = categoriaGeneral;
+		this.catalogo = CatalogoPatologias.getInstancia();
 	}
 
 	public String getName() {

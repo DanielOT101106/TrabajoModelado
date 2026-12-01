@@ -9,6 +9,14 @@ public class Tratamiento {
 	private Date fechaFin;
 
 
+	Tratamiento(Date fechaInicio, Date fechaFin, Diagnostico diagnostico) {
+		this.fechaInicio = fechaInicio;
+		this.fechaFin = fechaFin;
+		this.diagnostico = diagnostico;
+		this.citasTratamiento = new ArrayList<>();
+		this.medicamentos = new ArrayList<>();
+	}
+
 	public void setFechas(String fechaInicio, String fechaFin) {
 		if(fechaInicio != null){
 			Date fechaIni = Fechas.parsear(fechaInicio);
@@ -34,8 +42,15 @@ public class Tratamiento {
 	 * @param m
 	 */
 	public void anadirMedicamento(Medicamento m) {
-		// TODO - implement Tratamiento.añadirMedicamento
-		throw new UnsupportedOperationException();
+		if(CatalogoMedicamentos.getInstancia().medicamentos.contains(m)){
+			medicamentos.add(m);
+		} else {
+			throw new IllegalArgumentException("Medicamento inexistente");
+		}
+	}
+
+	public void anadirCita(CitaTratamiento c) {
+		citasTratamiento.add(c);
 	}
 
 }

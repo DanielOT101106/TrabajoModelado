@@ -3,15 +3,17 @@ import java.util.*;
 public class CatalogoMedicamentos {
 
 	Collection<Medicamento> medicamentos;
+	private static CatalogoMedicamentos instancia;
 
 	private CatalogoMedicamentos() {
-		// TODO - implement CatalogoMedicamentos.CatalogoMedicamentos
-		throw new UnsupportedOperationException();
+		medicamentos = new ArrayList<>();
 	}
 
 	public static CatalogoMedicamentos getInstancia() {
-		// TODO - implement CatalogoMedicamentos.getInstancia
-		throw new UnsupportedOperationException();
+		if(instancia == null){
+			instancia = new CatalogoMedicamentos();
+		}
+		return instancia;
 	}
 
 	/**
@@ -19,17 +21,13 @@ public class CatalogoMedicamentos {
 	 * @param name
 	 */
 	public Medicamento buscar(String name) {
-		// TODO - implement CatalogoMedicamentos.buscar
-		throw new UnsupportedOperationException();
+		for(Medicamento m: medicamentos){
+			if(Normalizador.normalizar(m.getNombre()).equals(Normalizador.normalizar(name))){
+				return m;
+			}
+		}
+		return null;
 	}
 
-	/**
-	 * 
-	 * @param m
-	 */
-	public void anadirMedicamento(Medicamento m) {
-		// TODO - implement CatalogoMedicamentos.añadirMedicamento
-		throw new UnsupportedOperationException();
-	}
 
 }

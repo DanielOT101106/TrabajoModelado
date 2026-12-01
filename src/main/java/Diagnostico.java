@@ -25,7 +25,7 @@ public class Diagnostico {
 		if(CatalogoPatologias.getInstancia().patologias.contains(p)) {
 			this.patologia = p;
 		} else  {
-			throw new RuntimeException("Esta patologia no existe en nuestro sistema, revise la base de datos y escoja otra");
+			throw new IllegalArgumentException("Medicamento inexistente");
 		}
 	}
 

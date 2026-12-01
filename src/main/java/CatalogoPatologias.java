@@ -42,13 +42,6 @@ public class CatalogoPatologias {
 		return null;
 	}
 
-	/**
-	 * 
-	 * @param p
-	 */
-	public void anadirPatologia(Patologia p) {
-		// TODO - implement CatalogoPatologias.añadirPatologia
-		throw new UnsupportedOperationException();
-	}
+
 
 }
