@@ -29,7 +29,7 @@ public class HistorialClinico {
 	public List<Patologia> getPatologiasActivas() {
 		return diagnosticos.stream()
 				.filter(d -> d.getFechaFin() == null
-						|| !d.getFechaFin().before(new Date()))
+						|| !d.getFechaFin().before(new Date()) || d.getEstado() == EstadoEnfermedad.CRONICA)
 				.map(Diagnostico::getPatologia)
 				.toList();
 	}
