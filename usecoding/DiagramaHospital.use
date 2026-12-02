@@ -192,3 +192,11 @@ context HistorialClinico
 
   inv enfermedadesPasadasDef:
     self.enfermedadesPasadas = self.diagnosticos->select(d | d.estado = EstadoEnfermedad::SUPERADA).patologia->asSet()
+
+
+--Que el dni sea un dni y no patataSixSeven
+--Fecha de alta de un medico, mayor que su fecha nacimiento
+--Fecha y hora de a cita 100x100 hay q hacer algo
+--Fecha fin diagnostico mayor que fecha de la cita
+--Que todos los int sean positivos
+--fecha tratamiento inicio menor que fin
