@@ -8,13 +8,62 @@ public class Tratamiento {
 	private Date fechaInicio;
 	private Date fechaFin;
 
+
+	Tratamiento(Date fechaInicio, Date fechaFin, Diagnostico diagnostico) {
+		this.fechaInicio = fechaInicio;
+		this.fechaFin = fechaFin;
+		this.diagnostico = diagnostico;
+		this.citasTratamiento = new ArrayList<>();
+		this.medicamentos = new ArrayList<>();
+	}
+
+	public void setFechas(String fechaInicio, String fechaFin) {
+		if(fechaInicio != null){
+			Date fechaIni = Fechas.parsear(fechaInicio);
+			this.fechaInicio = fechaIni;
+		}
+		if(fechaFin != null){
+			Date fechaEnd = Fechas.parsear(fechaFin);
+			this.fechaFin = fechaEnd;
+		}
+	}
+
+	public Date getFechaInicio() {
+		return fechaInicio;
+	}
+
+	public Date getFechaFin() {
+		return fechaFin;
+	}
+
+
 	/**
 	 * 
 	 * @param m
 	 */
 	public void anadirMedicamento(Medicamento m) {
-		// TODO - implement Tratamiento.añadirMedicamento
-		throw new UnsupportedOperationException();
+		if(CatalogoMedicamentos.getInstancia().medicamentos.contains(m)){
+			medicamentos.add(m);
+		} else {
+			throw new IllegalArgumentException("Medicamento inexistente");
+		}
+	}
+
+	public void anadirCita(CitaTratamiento c) {
+		citasTratamiento.add(c);
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof Tratamiento t)) return false;
+		return (fechaInicio.equals(t.fechaInicio) && fechaFin.equals(t.fechaFin) && diagnostico.equals(t.diagnostico) &&  citasTratamiento.equals(t.citasTratamiento) &&  medicamentos.equals(t.medicamentos));
+
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.fechaInicio, this.fechaFin, this.diagnostico, this.citasTratamiento,this.medicamentos);
 	}
 
 }

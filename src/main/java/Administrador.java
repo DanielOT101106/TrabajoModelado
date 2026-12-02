@@ -11,13 +11,19 @@ public class Administrador extends Empleado{
     }
 
     public void anadirMedicamento(Medicamento m){
-        // TODO - implement Administrador.anadirMedicamento
-        throw new UnsupportedOperationException();
+        if(catalogoMedicamentos.buscar(m.getNombre())==null){
+            catalogoMedicamentos.medicamentos.add(m);
+        } else{
+            throw new RuntimeException("Medicamento ya existe");
+        }
     }
 
     public void anadirPatologia(Patologia p){
-        // TODO - implement Administrador.anadirPatologia
-        throw new UnsupportedOperationException();
+        if(catalogoPatologias.buscar(p) ==null){
+            catalogoPatologias.patologias.add(p);
+        } else {
+            throw new RuntimeException("Patologia ya existe");
+        }
     }
 
     public void anadirSala(Sala s){

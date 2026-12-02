@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.*;
 
 public class HistorialClinico {
@@ -6,8 +7,6 @@ public class HistorialClinico {
 	Collection<Diagnostico> diagnosticos;
 	private String numeroHistoria;
 	private Date fechaApertura;
-	private Patologia[] enfermedadesActivas;
-	private Patologia[] enfermedadesPasadas;
 
 	private static final Set<String> usados = new HashSet<>();
 	private static final Random random = new Random();
@@ -27,27 +26,55 @@ public class HistorialClinico {
 		this.numeroHistoria = generarNumero();
 	}
 
+	public List<Patologia> getPatologiasActivas() {
+		return diagnosticos.stream()
+				.filter(d -> d.getFechaFin() == null
+						|| !d.getFechaFin().before(new Date()) || d.getEstado() == EstadoEnfermedad.CRONICA)
+				.map(Diagnostico::getPatologia)
+				.toList();
+	}
+
+	public List<Patologia> getPatologiasPasadas() {
+		return diagnosticos.stream()
+				.filter(d -> d.getFechaFin() != null
+						&& d.getFechaFin().after(new Date()))
+				.map(Diagnostico::getPatologia)
+				.toList();
+	}
+
 	/**
 	 * 
 	 * @param d
 	 */
 	public void registrarDiagnostico(Diagnostico d) {
-		// TODO - implement HistorialClinico.registrarDiagnostico
-		throw new UnsupportedOperationException();
+		this.diagnosticos.add(d);
 	}
+
+
 
 	/**
 	 * 
 	 * @param p
 	 */
 	public boolean tieneActiva(Patologia p) {
-		// TODO - implement HistorialClinico.tieneActiva
-		throw new UnsupportedOperationException();
+		return getPatologiasActivas().contains(p);
 	}
 
 	@Override
 	public String toString() {
 		return "|| Historial Clinico de " + this.paciente.getNombre() + "||" + "Apertura en: " + this.fechaApertura + "Diagnosticos:" + this.diagnosticos;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (!(o instanceof HistorialClinico hc)) return false;
+		return Objects.equals(numeroHistoria, hc.numeroHistoria);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(numeroHistoria);
 	}
 
 }
