@@ -23,17 +23,8 @@ public class Enfermero extends Empleado {
 	 * @param c
 	 */
 	public void atenderCita(CitaTratamiento c) {
-		// TODO - implement Enfermero.atenderCita
-		throw new UnsupportedOperationException();
+		c.marcarCompletada();
 	}
 
-	/**
-	 * 
-	 * @param t
-	 */
-	public void administrarMedicacion(Tratamiento t) {
-		// TODO - implement Enfermero.administrarMedicacion
-		throw new UnsupportedOperationException();
-	}
 
 }

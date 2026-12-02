@@ -24,8 +24,7 @@ public class Doctor extends Empleado {
 	 * @param h
 	 */
 	public Diagnostico realizarDiagnostico(CitaDiagnostico c, HistorialClinico h) {
-		// TODO - implement Doctor.realizarDiagnostico
-		throw new UnsupportedOperationException();
+		Diagnostico diagnostico =
 	}
 
 }
