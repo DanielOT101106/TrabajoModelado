@@ -24,7 +24,7 @@ public class Doctor extends Empleado {
 	 * @param h
 	 */
 	public Diagnostico realizarDiagnostico(CitaDiagnostico c, HistorialClinico h) {
-		Diagnostico diagnostico =
+		throw new UnsupportedOperationException();
 	}
 
 }

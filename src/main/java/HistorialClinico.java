@@ -37,7 +37,7 @@ public class HistorialClinico {
 	public List<Patologia> getPatologiasPasadas() {
 		return diagnosticos.stream()
 				.filter(d -> d.getFechaFin() != null
-						&& d.getFechaFin().after(new Date()))
+						&& d.getFechaFin().before(new Date()))
 				.map(Diagnostico::getPatologia)
 				.toList();
 	}

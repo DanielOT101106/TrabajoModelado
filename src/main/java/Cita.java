@@ -1,11 +1,5 @@
 import java.time.LocalDateTime;
 
-public enum EstadoCita {
-	PROGRAMADA,
-	REALIZADA,
-	CANCELADA
-}
-
 public abstract class Cita {
 
 	Paciente paciente;
@@ -15,14 +9,18 @@ public abstract class Cita {
 	private EstadoCita estado;
 
 	public void cancelar() {
-		this.EstadoCita = CANCELADA;
+		this.estado = EstadoCita.CANCELADA;
 	}
 
 	public void reprogramar(LocalDateTime fechaHora) {
 		this.fechaHora = fechaHora;
 	}
 
+	public void marcarCompletada() {
+		this.estado = EstadoCita.REALIZADA;
+	}
+
 	public void marcarCompletada(LocalDateTime fechaHora) {
-		this.EstadoCita = REALIZADA;
+		marcarCompletada();
 	}
 }

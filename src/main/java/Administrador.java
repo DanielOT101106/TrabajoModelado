@@ -6,6 +6,7 @@ public class Administrador extends Empleado{
 
 
     public Administrador() {
+        super(null, null, null, null, null, null, null);
         // TODO - Complete constructor
         throw new UnsupportedOperationException();
     }
