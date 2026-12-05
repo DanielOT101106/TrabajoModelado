@@ -181,22 +181,79 @@ association DiagnosticoPatologia between
 end
 
 -- ==========================================
--- RESTRICCIONES OCL (Atributos derivados)
+-- INVARIANTES
 -- ==========================================
 
 constraints
 
 context HistorialClinico
-  inv enfermedadesActivasDef:
-    self.enfermedadesActivas = self.diagnosticos->select(d | d.estado = EstadoEnfermedad::ACTIVA).patologia->asSet()
 
-  inv enfermedadesPasadasDef:
-    self.enfermedadesPasadas = self.diagnosticos->select(d | d.estado = EstadoEnfermedad::SUPERADA).patologia->asSet()
+-- Define el conjunto de patologías activas del paciente (/enfermedadesActivas).
+-- Filtra los diagnósticos del historial cuyo estado sea ACTIVA,
+-- obtiene la patología asociada a cada uno y convierte el resultado en un conjunto (Set) para evitar duplicados.
+inv enfermedadesActivasDef:
+  self.enfermedadesActivas = self.diagnosticos
+    ->select(d | d.estado = EstadoEnfermedad::ACTIVA)
+    .patologia->asSet()
 
+-- Define el conjunto de patologías ya superadas por el paciente (/enfermedadesPasadas).
+-- Filtra los diagnósticos del historial cuyo estado sea SUPERADA,
+-- extrae sus patologías asociadas y elimina duplicados mediante asSet().
+inv enfermedadesPasadasDef:
+  self.enfermedadesPasadas = self.diagnosticos
+    ->select(d | d.estado = EstadoEnfermedad::SUPERADA)
+    .patologia->asSet()
 
---Que el dni sea un dni y no patataSixSeven
---Fecha de alta de un medico, mayor que su fecha nacimiento
---Fecha y hora de a cita 100x100 hay q hacer algo
---Fecha fin diagnostico mayor que fecha de la cita
---Que todos los int sean positivos
---fecha tratamiento inicio menor que fin
+-- Que el DNI tenga formato español válido (8 dígitos + 1 letra mayúscula, pq entonces alguien podria poner patataSixSeven)
+context Persona
+  inv dniValido:
+    self.dni.size() = 9 and
+    self.dni.substring(1, 8).matches('[0-9]{8}') and
+    self.dni.substring(9, 9).matches('[A-Z]')
+
+-- Fecha de alta de un empleado/médico mayor que su fecha de nacimiento
+-- (Se pone en Empleado para cubrir a Doctor, Enfermero y Administrador, ya que Doctor hereda de Empleado)
+context Empleado
+  inv fechaAltaPosteriorNacimiento:
+    self.fechaAlta > self.fechaNacimiento
+
+-- Fecha y hora de la cita (restricciones habituales: no nula, formato válido y no solapar citas)
+context Cita
+  inv fechaHoraFormatoValido:
+    not self.fechaHora.oclIsUndefined() and
+    self.fechaHora.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}')
+
+  -- Un paciente no puede tener dos citas exactamente a la misma fecha y hora (salvo que una esté cancelada)
+  inv pacienteSinCitasSolapadas:
+    self.paciente.citas->forAll(c |
+      c <> self and c.estado <> EstadoCita::CANCELADA and self.estado <> EstadoCita::CANCELADA
+      implies c.fechaHora <> self.fechaHora
+    )
+
+  -- Una sala no puede tener dos citas activas a la misma fecha y hora
+  inv salaSinCitasSolapadas:
+    self.sala.citas->forAll(c |
+      c <> self and c.estado <> EstadoCita::CANCELADA and self.estado <> EstadoCita::CANCELADA
+      implies c.fechaHora <> self.fechaHora
+    )
+
+-- Fecha fin del diagnóstico mayor (o igual) que la fecha de la cita de diagnóstico
+-- (Como fechaFin es opcional [0..1], primero comprobamos que esté definida)
+context Diagnostico
+  inv fechaFinMayorQueCita:
+    not self.fechaFin.oclIsUndefined() implies
+      self.fechaFin >= self.citaDiagnostico.fechaHora.substring(1, 10)
+
+-- Que todos los enteros (int) del modelo sean positivos
+context Cita
+  inv duracionPositiva:
+    self.duracionMin > 0
+
+context Sala
+  inv plantaPositiva:
+    self.planta > 0 admites
+
+-- Fecha de inicio del tratamiento menor que la fecha de fin
+context Tratamiento
+  inv fechasTratamientoCoherentes:
+    self.fechaInicio < self.fechaFin
