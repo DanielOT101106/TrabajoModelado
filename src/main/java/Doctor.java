@@ -23,8 +23,9 @@ public class Doctor extends Empleado {
 	 * @param c
 	 * @param h
 	 */
-	public Diagnostico realizarDiagnostico(CitaDiagnostico c, HistorialClinico h) {
-		Diagnostico diagnostico =
+	public void realizarDiagnostico(CitaDiagnostico c, HistorialClinico h, Diagnostico d) {
+		c.marcarCompletada();
+		h.registrarDiagnostico(d);
 	}
 
 }

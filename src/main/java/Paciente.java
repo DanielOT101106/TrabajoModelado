@@ -12,8 +12,13 @@ public class Paciente extends Persona {
 		this.citas = new ArrayList<>();
 	}
 
-	public void SolicitarCita() {
-		// TODO - implement Paciente.SolicitarCita
+	public void SolicitarCitaTratamiento() {
+		// TODO - implementar a futuro cuando los constructores de cada tipo de cita esten hechos
+		throw new UnsupportedOperationException();
+	}
+
+	public void SolicitarCitaDiagnostico() {
+		// TODO - implement
 		throw new UnsupportedOperationException();
 	}
 
