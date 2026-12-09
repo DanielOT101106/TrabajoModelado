@@ -41,4 +41,8 @@ public class CitaTratamiento extends Cita {
     public Collection<Empleado> getEmpleados() {
         return empleados;
     }
+
+    public void finalizarTratamiento() {
+        this.marcarCompletada();
+    }
 }
