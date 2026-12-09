@@ -67,7 +67,7 @@ attributes
   especialidad : Especialidad
 end
 
-class Administrador < Empleado
+class Administrador < Doctor
 end
 
 class Cita
