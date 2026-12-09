@@ -1,8 +1,8 @@
 import java.util.*;
 
-public class CatalogoPatologias {
+public class CatalogoPatologias implements Iterable<Patologia> {
 
-	Collection<Patologia> patologias;
+	private Collection<Patologia> patologias;
 	private static CatalogoPatologias instancia;
 
 	private CatalogoPatologias() {
@@ -20,12 +20,29 @@ public class CatalogoPatologias {
 		return instancia;
 	}
 
+	@Override
+	public Iterator<Patologia> iterator() {
+		return patologias.iterator();
+	}
+
+	public void anadir(Patologia patologia) {
+		if (buscar(patologia) == null) {
+			patologias.add(patologia);
+		} else {
+			throw new RuntimeException("Patologia ya existe");
+		}
+	}
+
+	public boolean contiene(Patologia patologia) {
+		return patologias.contains(patologia);
+	}
+
 	/**
 	 * 
 	 * @param name
 	 */
 	public Patologia buscar(String name) {
-		for(Patologia p : patologias) {
+		for(Patologia p : this) {
 			if(Normalizador.normalizar(name).equals(Normalizador.normalizar(p.getName()))){
 				return p;
 			}
@@ -34,7 +51,7 @@ public class CatalogoPatologias {
 	}
 
 	public Patologia buscar(Patologia s) {
-		for(Patologia p : patologias) {
+		for(Patologia p : this) {
 			if(Normalizador.normalizar(s.getName()).equals(Normalizador.normalizar(p.getName()))){
 				return p;
 			}
