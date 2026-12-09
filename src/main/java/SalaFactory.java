@@ -5,7 +5,10 @@ enum TipoSala {
 
 public class SalaFactory {
 
-    public static Sala crearSala(TipoSala tipo, String nombre, int planta) {
+    public static Sala crearSala(
+            TipoSala tipo,
+            String nombre,
+            int planta) {
         if (tipo == null) {
             throw new IllegalArgumentException("El tipo de sala no puede ser nulo");
         }

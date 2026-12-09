@@ -23,37 +23,33 @@ public class Sala {
     }
 
     public void limpiarCitasFinalizadas() {
-        citas.removeIf(c -> c.getEstado() == EstadoCita.REALIZADA
-                || c.getEstado() == EstadoCita.CANCELADA);
+        citas.removeIf(cita -> cita.getEstado() == EstadoCita.REALIZADA
+                || cita.getEstado() == EstadoCita.CANCELADA);
     }
 
-    public LocalDateTime obtenerSiguienteHuecoLibre(LocalDateTime referencia, int duracionMin, Urgencia urgenciaNueva) {
+    public LocalDateTime obtenerSiguienteHuecoLibre(
+            LocalDateTime referencia,
+            int duracionMin,
+            Urgencia urgenciaNueva) {
         LocalDateTime inicioCandidato = referencia;
-
-        // Ordenar por fechaHora actual
         citas.sort(Comparator.comparing(Cita::getFechaHora));
 
-        for (Cita c : citas) {
-            LocalDateTime inicioExistente = c.getFechaHora();
-            LocalDateTime finExistente = inicioExistente.plusMinutes(c.getDuracionMin());
+        for (Cita citaExistente : citas) {
+            LocalDateTime inicioExistente = citaExistente.getFechaHora();
+            LocalDateTime finExistente = inicioExistente.plusMinutes(citaExistente.getDuracionMin());
 
-            // Si la cita nueva termina antes de que empiece la siguiente, cabe en este hueco
             if (!inicioCandidato.plusMinutes(duracionMin).isAfter(inicioExistente)) {
                 break;
             }
 
-            // Si hay solapamiento, comparamos prioridad si es CitaTratamiento
             int prioNueva = valorPrioridad(urgenciaNueva);
-            int prioExistente = obtenerPrioridadCita(c);
+            int prioExistente = obtenerPrioridadCita(citaExistente);
 
             if (prioNueva > prioExistente && inicioExistente.isAfter(referencia)) {
-                // La nueva cita tiene mayor prioridad (ej. MEDIA sobre BAJA):
-                // desplazamos la existente hacia adelante
                 LocalDateTime nuevoInicioExistente = inicioCandidato.plusMinutes(duracionMin);
-                c.reprogramar(nuevoInicioExistente);
-                inicioCandidato = nuevoInicioExistente.plusMinutes(c.getDuracionMin());
+                citaExistente.reprogramar(nuevoInicioExistente);
+                inicioCandidato = nuevoInicioExistente.plusMinutes(citaExistente.getDuracionMin());
             } else {
-                // Misma o menor prioridad: esperamos a que termine la existente
                 if (finExistente.isAfter(inicioCandidato)) {
                     inicioCandidato = finExistente;
                 }
@@ -64,16 +60,22 @@ public class Sala {
     }
 
     private int obtenerPrioridadCita(Cita c) {
-        if (c instanceof CitaTratamiento ct && ct.getTratamiento() != null
-                && ct.getTratamiento().diagnostico != null
-                && ct.getTratamiento().diagnostico.getPatologia() != null) {
-            return valorPrioridad(ct.getTratamiento().diagnostico.getPatologia().getUrgencia());
+        if (!(c instanceof CitaTratamiento citaTratamiento)) {
+            return valorPrioridad(Urgencia.BAJA);
         }
-        return valorPrioridad(Urgencia.BAJA);
+        Tratamiento tratamiento = citaTratamiento.getTratamiento();
+        if (tratamiento == null
+                || tratamiento.diagnostico == null
+                || tratamiento.diagnostico.getPatologia() == null) {
+            return valorPrioridad(Urgencia.BAJA);
+        }
+        return valorPrioridad(tratamiento.diagnostico.getPatologia().getUrgencia());
     }
 
     private int valorPrioridad(Urgencia u) {
-        if (u == null) return 1;
+        if (u == null) {
+            return 1;
+        }
         return switch (u) {
             case ALTA -> 3;
             case MEDIA -> 2;

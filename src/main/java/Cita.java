@@ -18,7 +18,11 @@ public abstract class Cita {
         this.estado = EstadoCita.PROGRAMADA;
     }
 
-    public Cita(Paciente paciente, Sala sala, LocalDateTime fechaHora, int duracionMin) {
+    public Cita(
+            Paciente paciente,
+            Sala sala,
+            LocalDateTime fechaHora,
+            int duracionMin) {
         this.paciente = paciente;
         this.sala = sala;
         this.fechaHora = fechaHora;

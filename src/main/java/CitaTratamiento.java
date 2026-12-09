@@ -21,7 +21,9 @@ public class CitaTratamiento extends Cita {
             Collection<Empleado> empleados) {
         super(paciente, sala, fechaHora, duracionMin);
         this.tratamiento = tratamiento;
-        this.empleados = (empleados != null) ? new ArrayList<>(empleados) : new ArrayList<>();
+        this.empleados = empleados != null
+                ? new ArrayList<>(empleados)
+                : new ArrayList<>();
     }
 
     public void asignarEmpleado(Empleado empleado) {

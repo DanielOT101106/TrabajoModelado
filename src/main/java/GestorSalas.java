@@ -29,9 +29,9 @@ public class GestorSalas {
         return null;
     }
 
-    public void anadirSala(Sala s) {
-        if (s != null) {
-            salas.add(s);
+    public void anadirSala(Sala sala) {
+        if (sala != null) {
+            salas.add(sala);
         }
     }
 

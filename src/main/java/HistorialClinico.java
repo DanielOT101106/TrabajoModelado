@@ -1,5 +1,11 @@
-import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Random;
+import java.util.Set;
 
 public class HistorialClinico {
 
@@ -8,16 +14,16 @@ public class HistorialClinico {
 	private String numeroHistoria;
 	private Date fechaApertura;
 
-	private static final Set<String> usados = new HashSet<>();
-	private static final Random random = new Random();
+    private static final Set<String> usados = new HashSet<>();
+    private static final Random random = new Random();
 
-	private static String generarNumero() {
-		String numero;
-		do {
-			numero = "HC-" + String.format("%08d", random.nextInt(100_000_000));
-		} while (!usados.add(numero));   // add devuelve false si ya existía
-		return numero;
-	}
+    private static String generarNumero() {
+        String numero;
+        do {
+            numero = "HC-" + String.format("%08d", random.nextInt(100_000_000));
+        } while (!usados.add(numero));
+        return numero;
+    }
 
 
 	public HistorialClinico(Paciente p) {
@@ -27,13 +33,14 @@ public class HistorialClinico {
 		this.numeroHistoria = generarNumero();
 	}
 
-	public List<Patologia> getPatologiasActivas() {
-		return diagnosticos.stream()
-				.filter(d -> d.getFechaFin() == null
-						|| !d.getFechaFin().before(new Date()) || d.getEstado() == EstadoEnfermedad.CRONICA)
-				.map(Diagnostico::getPatologia)
-				.toList();
-	}
+    public List<Patologia> getPatologiasActivas() {
+        return diagnosticos.stream()
+                .filter(d -> d.getFechaFin() == null
+                        || !d.getFechaFin().before(new Date())
+                        || d.getEstado() == EstadoEnfermedad.CRONICA)
+                .map(Diagnostico::getPatologia)
+                .toList();
+    }
 
 	public ArrayList<Diagnostico> getDiagnosticos() {
 		return (ArrayList<Diagnostico>) diagnosticos;
@@ -51,9 +58,9 @@ public class HistorialClinico {
 	 * 
 	 * @param d
 	 */
-	public void registrarDiagnostico(Diagnostico d) {
-		this.diagnosticos.add(d);
-	}
+    public void registrarDiagnostico(Diagnostico d) {
+        this.diagnosticos.add(d);
+    }
 
 
 
@@ -61,25 +68,31 @@ public class HistorialClinico {
 	 * 
 	 * @param p
 	 */
-	public boolean tieneActiva(Patologia p) {
-		return getPatologiasActivas().contains(p);
-	}
+    public boolean tieneActiva(Patologia p) {
+        return getPatologiasActivas().contains(p);
+    }
 
 	@Override
-	public String toString() {
-		return "|| Historial Clinico de " + this.paciente.getNombre() + "||" + "Apertura en: " + this.fechaApertura + "Diagnosticos:" + this.diagnosticos;
-	}
+    public String toString() {
+        return "|| Historial Clinico de " + this.paciente.getNombre()
+                + "||" + "Apertura en: " + this.fechaApertura
+                + "Diagnosticos:" + this.diagnosticos;
+    }
 
 	@Override
-	public boolean equals(Object o) {
-		if (this == o) return true;
-		if (!(o instanceof HistorialClinico hc)) return false;
-		return Objects.equals(numeroHistoria, hc.numeroHistoria);
-	}
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof HistorialClinico hc)) {
+            return false;
+        }
+        return Objects.equals(numeroHistoria, hc.numeroHistoria);
+    }
 
 	@Override
-	public int hashCode() {
-		return Objects.hash(numeroHistoria);
-	}
+    public int hashCode() {
+        return Objects.hash(numeroHistoria);
+    }
 
 }

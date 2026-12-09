@@ -1,5 +1,5 @@
 public enum Urgencia {
-	BAJA,
-	MEDIA,
-	ALTA
+    BAJA,
+    MEDIA,
+    ALTA
 }

@@ -1,7 +1,6 @@
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Comparator;
 import java.util.List;
 
 public class CitaFactory {
@@ -65,7 +64,7 @@ public class CitaFactory {
         Collection<Sala> todasLasSalas = GestorSalas.getInstancia().getSalas();
         List<Sala> salasCandidatas = new ArrayList<>();
 
-        boolean requiereUrgencias = (urgencia == Urgencia.ALTA);
+        boolean requiereUrgencias = urgencia == Urgencia.ALTA;
 
         for (Sala s : todasLasSalas) {
             // Al buscar hueco, se purgan de la cola las citas REALIZADA o CANCELADA
@@ -99,8 +98,8 @@ public class CitaFactory {
     }
 
     private static class AsignacionHueco {
-        Sala sala;
-        LocalDateTime fechaHora;
+        private final Sala sala;
+        private final LocalDateTime fechaHora;
 
         AsignacionHueco(Sala sala, LocalDateTime fechaHora) {
             this.sala = sala;

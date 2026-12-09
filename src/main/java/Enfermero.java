@@ -4,7 +4,15 @@ public class Enfermero extends Empleado {
 
 	private String unidad;
 
-	public Enfermero(String idEmpleado, Date fechaAlta, String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono, String unidad) {
+	public Enfermero(
+		    String idEmpleado,
+		    Date fechaAlta,
+		    String dni,
+		    String nombre,
+		    String apellidos,
+		    Date fechaNacimiento,
+		    String telefono,
+		    String unidad) {
 		super(idEmpleado, fechaAlta, dni, nombre, apellidos, fechaNacimiento, telefono);
 		this.unidad = unidad;
 	}
@@ -18,13 +26,7 @@ public class Enfermero extends Empleado {
 	}
 
 
-	/**
-	 * 
-	 * @param c
-	 */
 	public void atenderCita(CitaTratamiento c) {
 		c.marcarCompletada();
 	}
-
-
 }

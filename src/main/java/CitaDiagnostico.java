@@ -13,7 +13,12 @@ public class CitaDiagnostico extends Cita {
         this.diagnosticos = new ArrayList<>();
     }
 
-    public CitaDiagnostico(Paciente paciente, Sala sala, LocalDateTime fechaHora, int duracionMin, Doctor doctor) {
+    public CitaDiagnostico(
+            Paciente paciente,
+            Sala sala,
+            LocalDateTime fechaHora,
+            int duracionMin,
+            Doctor doctor) {
         super(paciente, sala, fechaHora, duracionMin);
         this.doctor = doctor;
         this.diagnosticos = new ArrayList<>();
@@ -28,7 +33,9 @@ public class CitaDiagnostico extends Cita {
     public List<Patologia> obtenerPatologias() {
         List<Patologia> patologias = new ArrayList<>();
         for (Diagnostico d : diagnosticos) {
-            if (d != null && d.getPatologia() != null && !patologias.contains(d.getPatologia())) {
+            if (d != null
+                    && d.getPatologia() != null
+                    && !patologias.contains(d.getPatologia())) {
                 patologias.add(d.getPatologia());
             }
         }

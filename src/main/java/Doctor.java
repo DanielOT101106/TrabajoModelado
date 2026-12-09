@@ -1,31 +1,39 @@
-import java.util.*;
+import java.util.Collection;
+import java.util.Date;
 
 public class Doctor extends Empleado {
 
-	Collection<CitaDiagnostico> citasDiagnostico;
-	private Especialidad especialidad;
+    Collection<CitaDiagnostico> citasDiagnostico;
+    private Especialidad especialidad;
 
-	public Doctor(String idEmpleado, Date fechaAlta, String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono, Especialidad especialidad) {
-		super(idEmpleado, fechaAlta, dni, nombre, apellidos, fechaNacimiento, telefono);
-		this.especialidad = especialidad;
-	}
+    protected Doctor() {
+        super();
+    }
 
-	public Especialidad getEspecialidad() {
-		return especialidad;
-	}
+    public Doctor(
+            String idEmpleado,
+            Date fechaAlta,
+            String dni,
+            String nombre,
+            String apellidos,
+            Date fechaNacimiento,
+            String telefono,
+            Especialidad especialidad) {
+        super(idEmpleado, fechaAlta, dni, nombre, apellidos, fechaNacimiento, telefono);
+        this.especialidad = especialidad;
+    }
 
-	private void setEspecialidad(Especialidad esp){
-		especialidad = esp;
-	}
+    public Especialidad getEspecialidad() {
+        return especialidad;
+    }
 
-	/**
-	 * 
-	 * @param c
-	 * @param h
-	 */
-	public void realizarDiagnostico(CitaDiagnostico c, HistorialClinico h, Diagnostico d) {
-		c.marcarCompletada();
-		h.registrarDiagnostico(d);
-	}
+    private void setEspecialidad(Especialidad esp) {
+        especialidad = esp;
+    }
+
+    public void realizarDiagnostico(CitaDiagnostico c, HistorialClinico h, Diagnostico d) {
+        c.marcarCompletada();
+        h.registrarDiagnostico(d);
+    }
 
 }
