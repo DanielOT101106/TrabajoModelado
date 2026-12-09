@@ -1,8 +1,8 @@
 import java.util.*;
 
-public class CatalogoMedicamentos {
+public class CatalogoMedicamentos implements Iterable<Medicamento> {
 
-	Collection<Medicamento> medicamentos;
+	private Collection<Medicamento> medicamentos;
 	private static CatalogoMedicamentos instancia;
 
 	private CatalogoMedicamentos() {
@@ -16,12 +16,29 @@ public class CatalogoMedicamentos {
 		return instancia;
 	}
 
+	@Override
+	public Iterator<Medicamento> iterator() {
+		return medicamentos.iterator();
+	}
+
+	public void anadir(Medicamento medicamento) {
+		if (buscar(medicamento.getNombre()) == null) {
+			medicamentos.add(medicamento);
+		} else {
+			throw new RuntimeException("Medicamento ya existe");
+		}
+	}
+
+	public boolean contiene(Medicamento medicamento) {
+		return medicamentos.contains(medicamento);
+	}
+
 	/**
 	 * 
 	 * @param name
 	 */
 	public Medicamento buscar(String name) {
-		for(Medicamento m: medicamentos){
+		for(Medicamento m: this){
 			if(Normalizador.normalizar(m.getNombre()).equals(Normalizador.normalizar(name))){
 				return m;
 			}

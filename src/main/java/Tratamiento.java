@@ -42,7 +42,7 @@ public class Tratamiento {
 	 * @param m
 	 */
 	public void anadirMedicamento(Medicamento m) {
-		if(CatalogoMedicamentos.getInstancia().medicamentos.contains(m)){
+		if(CatalogoMedicamentos.getInstancia().contiene(m)){
 			medicamentos.add(m);
 		} else {
 			throw new IllegalArgumentException("Medicamento inexistente");
