@@ -13,8 +13,18 @@ public class Paciente extends Persona {
             String fechaDeNacimiento,
             String telefono) {
         super(dni, nombre, apellidos, Fechas.parsear(fechaDeNacimiento), telefono);
-        this.historial = new HistorialClinico(this);
         this.citas = new ArrayList<>();
+        this.historial = new HistorialClinico(this);
+    }
+
+    void registrarCita(Cita cita) {
+        if (cita != null && !citas.contains(cita)) {
+            citas.add(cita);
+        }
+    }
+
+    void eliminarCita(Cita cita) {
+        citas.remove(cita);
     }
 
 	public void SolicitarCitaTratamiento() {

@@ -23,8 +23,7 @@ public class Sala {
     }
 
     public void limpiarCitasFinalizadas() {
-        citas.removeIf(cita -> cita.getEstado() == EstadoCita.REALIZADA
-                || cita.getEstado() == EstadoCita.CANCELADA);
+        citas.removeIf(this::estaFinalizada);
     }
 
     public LocalDateTime obtenerSiguienteHuecoLibre(
@@ -33,43 +32,121 @@ public class Sala {
             Urgencia urgenciaNueva) {
         LocalDateTime inicioCandidato = referencia;
         citas.sort(Comparator.comparing(Cita::getFechaHora));
+        List<Cita> citasDesplazadas;
 
-        for (Cita citaExistente : citas) {
-            LocalDateTime inicioExistente = citaExistente.getFechaHora();
-            LocalDateTime finExistente = inicioExistente.plusMinutes(citaExistente.getDuracionMin());
+        while (true) {
+            LocalDateTime finCandidato = inicioCandidato.plusMinutes(duracionMin);
+            citasDesplazadas = new ArrayList<>();
+            boolean hayBloqueo = false;
 
-            if (!inicioCandidato.plusMinutes(duracionMin).isAfter(inicioExistente)) {
-                break;
+            for (Cita citaExistente : citas) {
+                if (estaFinalizada(citaExistente)) {
+                    continue;
+                }
+
+                LocalDateTime inicioExistente = citaExistente.getFechaHora();
+                LocalDateTime finExistente = inicioExistente.plusMinutes(citaExistente.getDuracionMin());
+                if (!seSolapan(inicioCandidato, finCandidato, inicioExistente, finExistente)) {
+                    continue;
+                }
+
+                if (valorPrioridad(urgenciaNueva) > obtenerPrioridadCita(citaExistente)
+                        && !inicioExistente.isBefore(inicioCandidato)) {
+                    citasDesplazadas.add(citaExistente);
+                } else {
+                    inicioCandidato = finExistente;
+                    hayBloqueo = true;
+                    break;
+                }
             }
 
-            int prioNueva = valorPrioridad(urgenciaNueva);
-            int prioExistente = obtenerPrioridadCita(citaExistente);
-
-            if (prioNueva > prioExistente && inicioExistente.isAfter(referencia)) {
-                LocalDateTime nuevoInicioExistente = inicioCandidato.plusMinutes(duracionMin);
-                citaExistente.reprogramar(nuevoInicioExistente);
-                inicioCandidato = nuevoInicioExistente.plusMinutes(citaExistente.getDuracionMin());
-            } else {
-                if (finExistente.isAfter(inicioCandidato)) {
-                    inicioCandidato = finExistente;
-                }
+            if (!hayBloqueo) {
+                break;
             }
         }
 
+        reprogramarCitasDesplazadas(
+                citasDesplazadas,
+                inicioCandidato.plusMinutes(duracionMin));
+        citas.sort(Comparator.comparing(Cita::getFechaHora));
         return inicioCandidato;
     }
 
+    private void reprogramarCitasDesplazadas(
+            List<Cita> citasDesplazadas,
+            LocalDateTime primerHueco) {
+        List<Cita> citasOcupadas = new ArrayList<>(citas);
+        citasOcupadas.removeAll(citasDesplazadas);
+        citasDesplazadas.sort(Comparator.comparing(Cita::getFechaHora));
+
+        for (Cita cita : citasDesplazadas) {
+            LocalDateTime nuevoInicio = buscarHuecoLibre(
+                    primerHueco,
+                    cita.getDuracionMin(),
+                    citasOcupadas);
+            cita.reprogramar(nuevoInicio);
+            citasOcupadas.add(cita);
+        }
+    }
+
+    private LocalDateTime buscarHuecoLibre(
+            LocalDateTime referencia,
+            int duracionMin,
+            List<Cita> citasOcupadas) {
+        LocalDateTime candidato = referencia;
+
+        while (true) {
+            LocalDateTime finCandidato = candidato.plusMinutes(duracionMin);
+            LocalDateTime finConflictoMasCercano = null;
+
+            for (Cita cita : citasOcupadas) {
+                if (estaFinalizada(cita)) {
+                    continue;
+                }
+
+                LocalDateTime inicioCita = cita.getFechaHora();
+                LocalDateTime finCita = inicioCita.plusMinutes(cita.getDuracionMin());
+                if (seSolapan(candidato, finCandidato, inicioCita, finCita)
+                        && (finConflictoMasCercano == null
+                        || finCita.isBefore(finConflictoMasCercano))) {
+                    finConflictoMasCercano = finCita;
+                }
+            }
+
+            if (finConflictoMasCercano == null) {
+                return candidato;
+            }
+            candidato = finConflictoMasCercano;
+        }
+    }
+
+    private boolean seSolapan(
+            LocalDateTime inicioPrimero,
+            LocalDateTime finPrimero,
+            LocalDateTime inicioSegundo,
+            LocalDateTime finSegundo) {
+        return inicioPrimero.isBefore(finSegundo) && inicioSegundo.isBefore(finPrimero);
+    }
+
+    private boolean estaFinalizada(Cita cita) {
+        return cita.getEstado() == EstadoCita.REALIZADA
+                || cita.getEstado() == EstadoCita.CANCELADA;
+    }
+
     private int obtenerPrioridadCita(Cita c) {
-        if (!(c instanceof CitaTratamiento citaTratamiento)) {
-            return valorPrioridad(Urgencia.BAJA);
+        if (c instanceof CitaDiagnostico citaDiagnostico) {
+            return valorPrioridad(citaDiagnostico.getUrgencia());
         }
-        Tratamiento tratamiento = citaTratamiento.getTratamiento();
-        if (tratamiento == null
-                || tratamiento.diagnostico == null
-                || tratamiento.diagnostico.getPatologia() == null) {
-            return valorPrioridad(Urgencia.BAJA);
+        if (c instanceof CitaTratamiento citaTratamiento) {
+            Tratamiento tratamiento = citaTratamiento.getTratamiento();
+            if (tratamiento == null
+                    || tratamiento.diagnostico == null
+                    || tratamiento.diagnostico.getPatologia() == null) {
+                return valorPrioridad(Urgencia.BAJA);
+            }
+            return valorPrioridad(tratamiento.diagnostico.getPatologia().getUrgencia());
         }
-        return valorPrioridad(tratamiento.diagnostico.getPatologia().getUrgencia());
+        return valorPrioridad(Urgencia.BAJA);
     }
 
     private int valorPrioridad(Urgencia u) {

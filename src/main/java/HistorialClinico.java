@@ -35,8 +35,7 @@ public class HistorialClinico {
 
     public List<Patologia> getPatologiasActivas() {
         return diagnosticos.stream()
-                .filter(d -> d.getFechaFin() == null
-                        || !d.getFechaFin().before(new Date())
+                .filter(d -> d.getEstado() == EstadoEnfermedad.ACTIVA
                         || d.getEstado() == EstadoEnfermedad.CRONICA)
                 .map(Diagnostico::getPatologia)
                 .toList();
@@ -47,9 +46,11 @@ public class HistorialClinico {
 	}
 
 	public List<Patologia> getPatologiasPasadas() {
+        Date ahora = new Date();
 		return diagnosticos.stream()
-				.filter(d -> d.getFechaFin() != null
-						&& d.getFechaFin().after(new Date()))
+				.filter(d -> d.getEstado() == EstadoEnfermedad.SUPERADA
+                        && d.getFechaFin() != null
+                        && !d.getFechaFin().after(ahora))
 				.map(Diagnostico::getPatologia)
 				.toList();
 	}

@@ -21,6 +21,9 @@ public class Diagnostico {
         this.sintomas = s;
         this.observaciones = o;
         this.estado = est;
+        if (t != null) {
+            t.establecerDiagnostico(this);
+        }
 
         if (CatalogoPatologias.getInstancia().contiene(p)) {
             this.patologia = p;
@@ -30,7 +33,8 @@ public class Diagnostico {
     }
 
     public void cerrar() {
-        cerrar(this.tratamiento.getFechaFin());
+        Date fechaCierre = tratamiento != null ? tratamiento.getFechaFin() : null;
+        cerrar(fechaCierre != null ? fechaCierre : new Date());
     }
 
     public void cerrar(Date fechaFin) {
@@ -66,6 +70,10 @@ public class Diagnostico {
 
     public Patologia getPatologia() {
         return patologia;
+    }
+
+    void establecerTratamiento(Tratamiento tratamiento) {
+        this.tratamiento = tratamiento;
     }
 
     @Override

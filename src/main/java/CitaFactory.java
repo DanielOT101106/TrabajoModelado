@@ -18,9 +18,13 @@ public class CitaFactory {
                 hueco.sala,
                 hueco.fechaHora,
                 duracionMin,
-                doctor
+                doctor,
+                urgencia
         );
 
+        if (paciente != null) {
+            paciente.registrarCita(cita);
+        }
         hueco.sala.agregarCitaACola(cita);
         return cita;
     }
@@ -43,6 +47,9 @@ public class CitaFactory {
                 empleados
         );
 
+        if (paciente != null) {
+            paciente.registrarCita(cita);
+        }
         hueco.sala.agregarCitaACola(cita);
         if (tratamiento != null) {
             tratamiento.anadirCita(cita);

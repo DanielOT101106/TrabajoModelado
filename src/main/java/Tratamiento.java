@@ -18,6 +18,13 @@ public class Tratamiento {
         this.diagnostico = diagnostico;
         this.citasTratamiento = new ArrayList<>();
         this.medicamentos = new ArrayList<>();
+        if (diagnostico != null) {
+            diagnostico.establecerTratamiento(this);
+        }
+    }
+
+    void establecerDiagnostico(Diagnostico diagnostico) {
+        this.diagnostico = diagnostico;
     }
 
     public void setFechas(String fechaInicio, String fechaFin) {
