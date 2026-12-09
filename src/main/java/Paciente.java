@@ -13,13 +13,13 @@ public class Paciente extends Persona {
 	}
 
 	public void SolicitarCitaTratamiento() {
-		// TODO - implementar a futuro cuando los constructores de cada tipo de cita esten hechos
-		throw new UnsupportedOperationException();
+		//Asumimos que la cita tratamiento se solicita justo después de una cita de diagnóstico por lo que el tratamiento será el del ultimo diagnostico
+		CitaFactory.crearCitaTratamiento(this, 60, historial.getDiagnosticos().getLast().tratamiento, null );
 	}
 
 	public void SolicitarCitaDiagnostico() {
 		// TODO - implement
-		throw new UnsupportedOperationException();
+		CitaFactory.crearCitaDiagnostico(this, 60, null, null);
 	}
 
 	public HistorialClinico getHistorial() {

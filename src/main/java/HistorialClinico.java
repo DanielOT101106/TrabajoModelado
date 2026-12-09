@@ -19,6 +19,7 @@ public class HistorialClinico {
 		return numero;
 	}
 
+
 	public HistorialClinico(Paciente p) {
 		this.paciente = p;
 		this.diagnosticos = new ArrayList<>();
@@ -32,6 +33,10 @@ public class HistorialClinico {
 						|| !d.getFechaFin().before(new Date()) || d.getEstado() == EstadoEnfermedad.CRONICA)
 				.map(Diagnostico::getPatologia)
 				.toList();
+	}
+
+	public ArrayList<Diagnostico> getDiagnosticos() {
+		return (ArrayList<Diagnostico>) diagnosticos;
 	}
 
 	public List<Patologia> getPatologiasPasadas() {
