@@ -9,19 +9,11 @@ public class Administrador extends Doctor {
     }
 
     public void anadirMedicamento(Medicamento m) {
-        if (catalogoMedicamentos.buscar(m.getNombre()) == null) {
-            catalogoMedicamentos.medicamentos.add(m);
-        } else {
-            throw new RuntimeException("Medicamento ya existe");
-        }
+        catalogoMedicamentos.anadir(m);
     }
 
     public void anadirPatologia(Patologia p) {
-        if (catalogoPatologias.buscar(p) == null) {
-            catalogoPatologias.patologias.add(p);
-        } else {
-            throw new RuntimeException("Patologia ya existe");
-        }
+        catalogoPatologias.anadir(p);
     }
 
     public void anadirSala(Sala s) {
