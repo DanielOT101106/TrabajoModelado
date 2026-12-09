@@ -45,7 +45,7 @@ attributes
   nombre : String
   apellidos : String
   fechaNacimiento : String
-  telefono : String
+  telefono : Integer
 end
 
 class Paciente < Persona
@@ -99,7 +99,7 @@ end
 
 class Diagnostico
 attributes
-  fecha : String
+  fechaInicio : String
   sintomas : Sequence(String)
   observaciones : String
   estado : EstadoEnfermedad
@@ -145,8 +145,8 @@ association SalaCita between
   Cita[0..*] role citas
 end
 
-association EnfermeroCitaTratamiento between
-  Enfermero[1] role enfermero
+association EmpleadoCitaTratamiento between
+  Empleado[1] role empleado
   CitaTratamiento[0..*] role citasTratamiento
 end
 
@@ -207,9 +207,12 @@ inv enfermedadesPasadasDef:
 -- Que el DNI tenga formato español válido (8 dígitos + 1 letra mayúscula, pq entonces alguien podria poner patataSixSeven)
 context Persona
   inv dniValido:
+    not self.dni.oclIsUndefined() and
     self.dni.size() = 9 and
-    self.dni.substring(1, 8).matches('[0-9]{8}') and
-    self.dni.substring(9, 9).matches('[A-Z]')
+    not self.dni.substring(1, 8).toInteger().oclIsUndefined() and
+    self.dni.substring(1, 8).toInteger() >= 0 and
+    Set{'T','R','W','A','G','M','Y','F','P','D','X','B',
+        'N','J','Z','S','Q','V','H','L','C','K','E'}->includes(self.dni.substring(9, 9))
 
 -- Fecha de alta de un empleado/médico mayor que su fecha de nacimiento
 -- (Se pone en Empleado para cubrir a Doctor, Enfermero y Administrador, ya que Doctor hereda de Empleado)
@@ -217,32 +220,165 @@ context Empleado
   inv fechaAltaPosteriorNacimiento:
     self.fechaAlta > self.fechaNacimiento
 
--- Fecha y hora de la cita (restricciones habituales: no nula, formato válido y no solapar citas)
+-- Formato de fecha válido (dd-mm-aaaa), Para Cita(fechaHora), Persona(fechaNacimiento), Empleado(fechaAlta), HistorialClinico(fechaApertura), Diagnostico(fechaInicio, fechaFin), Tratamiento(fechaInicio, fechaFin)
 context Cita
-  inv fechaHoraFormatoValido:
+  inv formatoFechaValido:
     not self.fechaHora.oclIsUndefined() and
-    self.fechaHora.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}')
+    self.fechaHora.size() = 10 and
+    self.fechaHora.substring(3, 3) = '-' and
+    self.fechaHora.substring(6, 6) = '-' and
+    (
+      let dia = self.fechaHora.substring(1, 2).toInteger() in
+      let mes = self.fechaHora.substring(4, 5).toInteger() in
+      let anio = self.fechaHora.substring(7, 10).toInteger() in
+        not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+        not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+        not anio.oclIsUndefined() and anio >= 1900
+    )
 
-  -- Un paciente no puede tener dos citas exactamente a la misma fecha y hora (salvo que una esté cancelada)
+context Persona
+  inv formatoFechaNacimientoValido:
+    not self.fechaNacimiento.oclIsUndefined() and
+    self.fechaNacimiento.size() = 10 and
+    self.fechaNacimiento.substring(3, 3) = '-' and
+    self.fechaNacimiento.substring(6, 6) = '-' and
+    (
+      let dia = self.fechaNacimiento.substring(1, 2).toInteger() in
+      let mes = self.fechaNacimiento.substring(4, 5).toInteger() in
+      let anio = self.fechaNacimiento.substring(7, 10).toInteger() in
+        not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+        not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+        not anio.oclIsUndefined() and anio >= 1900
+    )
+
+context Empleado
+  inv formatoFechaAltaValido:
+    not self.fechaAlta.oclIsUndefined() and
+    self.fechaAlta.size() = 10 and
+    self.fechaAlta.substring(3, 3) = '-' and
+    self.fechaAlta.substring(6, 6) = '-' and
+    (
+      let dia = self.fechaAlta.substring(1, 2).toInteger() in
+      let mes = self.fechaAlta.substring(4, 5).toInteger() in
+      let anio = self.fechaAlta.substring(7, 10).toInteger() in
+        not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+        not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+        not anio.oclIsUndefined() and anio >= 1900
+    )
+
+context HistorialClinico
+  inv formatoFechaAperturaValido:
+    not self.fechaApertura.oclIsUndefined() and
+    self.fechaApertura.size() = 10 and
+    self.fechaApertura.substring(3, 3) = '-' and
+    self.fechaApertura.substring(6, 6) = '-' and
+    (
+      let dia = self.fechaApertura.substring(1, 2).toInteger() in
+      let mes = self.fechaApertura.substring(4, 5).toInteger() in
+      let anio = self.fechaApertura.substring(7, 10).toInteger() in
+        not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+        not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+        not anio.oclIsUndefined() and anio >= 1900
+    )
+
+context Diagnostico
+  inv formatoFechaInicioValido:
+    not self.fechaInicio.oclIsUndefined() and
+    self.fechaInicio.size() = 10 and
+    self.fechaInicio.substring(3, 3) = '-' and
+    self.fechaInicio.substring(6, 6) = '-' and
+    (
+      let dia = self.fechaInicio.substring(1, 2).toInteger() in
+      let mes = self.fechaInicio.substring(4, 5).toInteger() in
+      let anio = self.fechaInicio.substring(7, 10).toInteger() in
+        not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+        not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+        not anio.oclIsUndefined() and anio >= 1900
+    )
+
+  inv formatoFechaFinValido:
+    not self.fechaFin.oclIsUndefined() implies (
+      self.fechaFin.size() = 10 and
+      self.fechaFin.substring(3, 3) = '-' and
+      self.fechaFin.substring(6, 6) = '-' and
+      (
+        let dia = self.fechaFin.substring(1, 2).toInteger() in
+        let mes = self.fechaFin.substring(4, 5).toInteger() in
+        let anio = self.fechaFin.substring(7, 10).toInteger() in
+          not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+          not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+          not anio.oclIsUndefined() and anio >= 1900
+      )
+    )
+
+context Tratamiento
+  inv formatoFechaInicioValido:
+    not self.fechaInicio.oclIsUndefined() and
+    self.fechaInicio.size() = 10 and
+    self.fechaInicio.substring(3, 3) = '-' and
+    self.fechaInicio.substring(6, 6) = '-' and
+    (
+      let dia = self.fechaInicio.substring(1, 2).toInteger() in
+      let mes = self.fechaInicio.substring(4, 5).toInteger() in
+      let anio = self.fechaInicio.substring(7, 10).toInteger() in
+        not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+        not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+        not anio.oclIsUndefined() and anio >= 1900
+    )
+
+  inv formatoFechaFinValido:
+    not self.fechaFin.oclIsUndefined() implies (
+      self.fechaFin.size() = 10 and
+      self.fechaFin.substring(3, 3) = '-' and
+      self.fechaFin.substring(6, 6) = '-' and
+      (
+        let dia = self.fechaFin.substring(1, 2).toInteger() in
+        let mes = self.fechaFin.substring(4, 5).toInteger() in
+        let anio = self.fechaFin.substring(7, 10).toInteger() in
+          not dia.oclIsUndefined() and dia >= 1 and dia <= 31 and
+          not mes.oclIsUndefined() and mes >= 1 and mes <= 12 and
+          not anio.oclIsUndefined() and anio >= 1900
+      )
+    )
+
+-- Un paciente no puede tener dos citas exactamente a la misma fecha y hora (salvo que una esté cancelada)
+context Cita
   inv pacienteSinCitasSolapadas:
     self.paciente.citas->forAll(c |
       c <> self and c.estado <> EstadoCita::CANCELADA and self.estado <> EstadoCita::CANCELADA
       implies c.fechaHora <> self.fechaHora
     )
 
-  -- Una sala no puede tener dos citas activas a la misma fecha y hora
+-- Una sala no puede tener dos citas activas a la misma fecha y hora
   inv salaSinCitasSolapadas:
     self.sala.citas->forAll(c |
       c <> self and c.estado <> EstadoCita::CANCELADA and self.estado <> EstadoCita::CANCELADA
       implies c.fechaHora <> self.fechaHora
     )
 
--- Fecha fin del diagnóstico mayor (o igual) que la fecha de la cita de diagnóstico
--- (Como fechaFin es opcional [0..1], primero comprobamos que esté definida)
+
+-- Fecha de inicio del diagnóstico coherente con la cita y anterior o igual a la fecha de fin
 context Diagnostico
-  inv fechaFinMayorQueCita:
-    not self.fechaFin.oclIsUndefined() implies
-      self.fechaFin >= self.citaDiagnostico.fechaHora.substring(1, 10)
+  inv fechasDiagnosticoCoherentes:
+    (not self.fechaInicio.oclIsUndefined() and not self.citaDiagnostico.oclIsUndefined()) implies
+      (
+        let fInicio = self.fechaInicio.substring(7, 10).toInteger() * 10000 +
+                      self.fechaInicio.substring(4, 5).toInteger() * 100 +
+                      self.fechaInicio.substring(1, 2).toInteger() in
+        let fCita = self.citaDiagnostico.fechaHora.substring(7, 10).toInteger() * 10000 +
+                    self.citaDiagnostico.fechaHora.substring(4, 5).toInteger() * 100 +
+                    self.citaDiagnostico.fechaHora.substring(1, 2).toInteger() in
+          fInicio >= fCita and
+          (
+            not self.fechaFin.oclIsUndefined() implies
+              (
+                let fFin = self.fechaFin.substring(7, 10).toInteger() * 10000 +
+                           self.fechaFin.substring(4, 5).toInteger() * 100 +
+                           self.fechaFin.substring(1, 2).toInteger() in
+                  fFin >= fInicio
+              )
+          )
+      )
 
 -- Que todos los enteros (int) del modelo sean positivos
 context Cita
@@ -251,9 +387,51 @@ context Cita
 
 context Sala
   inv plantaPositiva:
-    self.planta > 0 admites
+    self.planta > 0 
 
+context Persona
+  inv telefonoPositivo:
+    self.telefono > 0
+
+-- Fecha de inicio del tratamiento menor que la fecha de fin
 -- Fecha de inicio del tratamiento menor que la fecha de fin
 context Tratamiento
   inv fechasTratamientoCoherentes:
-    self.fechaInicio < self.fechaFin
+    (not self.fechaInicio.oclIsUndefined() and not self.fechaFin.oclIsUndefined()) implies
+      (
+        let fInicio = self.fechaInicio.substring(7, 10).toInteger() * 10000 +
+                      self.fechaInicio.substring(4, 5).toInteger() * 100 +
+                      self.fechaInicio.substring(1, 2).toInteger() in
+        let fFin = self.fechaFin.substring(7, 10).toInteger() * 10000 +
+                   self.fechaFin.substring(4, 5).toInteger() * 100 +
+                   self.fechaFin.substring(1, 2).toInteger() in
+          fInicio < fFin and
+          self.citasTratamiento->forAll(c |
+            let fCita = c.fechaHora.substring(7, 10).toInteger() * 10000 +
+                        c.fechaHora.substring(4, 5).toInteger() * 100 +
+                        c.fechaHora.substring(1, 2).toInteger() in
+              fCita >= fInicio and fCita <= fFin
+          )
+      )
+
+-- Solo personal sanitario (Doctor o Enfermero) puede atender una cita de tratamiento
+context CitaTratamiento
+  inv empleadoSanitarioEnTratamiento:
+    self.empleado.oclIsKindOf(Doctor) or self.empleado.oclIsKindOf(Enfermero)
+
+-- Un empleado (Enfermero o Doctor) no puede tener dos citas de tratamiento solapadas
+context CitaTratamiento
+  inv empleadoSinCitasTratamientoSolapadas:
+    self.empleado.citasTratamiento->forAll(c |
+      c <> self and c.estado <> EstadoCita::CANCELADA and self.estado <> EstadoCita::CANCELADA
+      implies c.fechaHora <> self.fechaHora
+    )
+
+-- Un doctor no puede tener citas solapadas (ni entre citas de diagnóstico ni con sus citas de tratamiento)
+context Doctor
+  inv doctorSinCitasSolapadas:
+    let todasSusCitas : Set(Cita) = self.citasDiagnostico->union(self.citasTratamiento) in
+      todasSusCitas->forAll(c1, c2 |
+        c1 <> c2 and c1.estado <> EstadoCita::CANCELADA and c2.estado <> EstadoCita::CANCELADA
+        implies c1.fechaHora <> c2.fechaHora
+      )
