@@ -223,8 +223,6 @@ context Persona
     self.telefono > 0
 
 
-
-
 -- Fecha de alta de un empleado/médico mayor que su fecha de nacimiento
 context Empleado
   inv fechaAltaPosteriorNacimiento:
@@ -450,3 +448,57 @@ context Tratamiento
           not anio.oclIsUndefined() and anio >= 1900
       )
     )
+
+--Dos personas no pueden tener el mismo dni o historial clínico
+context Persona
+  inv dniUnico:
+    Persona.allInstances()->isUnique(p | p.dni)
+
+context Empleado
+  inv idEmpleadoUnico:
+    Empleado.allInstances()->isUnique(e | e.idEmpleado)
+
+context HistorialClinico
+  inv numeroHistoriaUnico:
+    HistorialClinico.allInstances()->isUnique(h | h.numeroHistoria)
+
+--Un doctor no puede tenerse a si mismo como paciente
+context CitaDiagnostico
+  inv doctorNoEsElPropioPaciente:
+    self.doctor.dni <> self.paciente.dni
+
+context CitaTratamiento
+  inv empleadoNoEsElPropioPaciente:
+    self.empleado.dni <> self.paciente.dni
+
+--Si un diagnóstico está superado, debe tener una fecha de fin y si es cronico debe ser null
+context Diagnostico
+  inv estadoYFechaFinCoherentes:
+    (self.estado = EstadoEnfermedad::SUPERADA implies not self.fechaFin.oclIsUndefined()) and
+    (self.estado <> EstadoEnfermedad::SUPERADA implies self.fechaFin.oclIsUndefined())
+
+--Una cita de diagnóstico solo puede tener diagnósticos si está realizada
+context CitaDiagnostico
+  inv diagnosticosSoloEnCitaRealizada:
+    self.diagnosticos->notEmpty() implies self.estado = EstadoCita::REALIZADA
+
+--La fecha de apertura del historial (fechaApertura) debería ser posterior o igual a la fecha de nacimiento del paciente, y anterior o igual a la fecha de sus diagnósticos
+context HistorialClinico
+  inv aperturaPosteriorNacimiento:
+    (not self.fechaApertura.oclIsUndefined() and not self.paciente.fechaNacimiento.oclIsUndefined()) implies
+      (
+        let fAp = self.fechaApertura.substring(7, 10).toInteger() * 10000 +
+                  self.fechaApertura.substring(4, 5).toInteger() * 100 +
+                  self.fechaApertura.substring(1, 2).toInteger() in
+        let fNac = self.paciente.fechaNacimiento.substring(7, 10).toInteger() * 10000 +
+                   self.paciente.fechaNacimiento.substring(4, 5).toInteger() * 100 +
+                   self.paciente.fechaNacimiento.substring(1, 2).toInteger() in
+          fAp >= fNac
+      )
+
+--Una patología activa no puede estar duplicada en el historial clínico
+context HistorialClinico
+  inv sinPatologiaActivaDuplicada:
+    self.diagnosticos
+      ->select(d | d.estado = EstadoEnfermedad::ACTIVA)
+      ->isUnique(d | d.patologia)
