@@ -1,9 +1,18 @@
 import java.time.LocalDateTime;
 import java.util.Date;
 import java.util.List;
+import javax.swing.SwingUtilities;
 
 public class Main {
     public static void main(String[] args) {
+        if (args.length > 0 && "--demo".equals(args[0])) {
+            ejecutarDemostracion();
+            return;
+        }
+        SwingUtilities.invokeLater(() -> new VentanaAdministrador().setVisible(true));
+    }
+
+    private static void ejecutarDemostracion() {
         Administrador administrador = new Administrador();
         CatalogoMedicamentos catalogoMedicamentos = CatalogoMedicamentos.getInstancia();
         CatalogoPatologias catalogoPatologias = CatalogoPatologias.getInstancia();

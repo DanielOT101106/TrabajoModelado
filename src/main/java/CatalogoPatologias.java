@@ -31,7 +31,7 @@ public class CatalogoPatologias implements Iterable<Patologia> {
         if (buscar(patologia) == null) {
             patologias.add(patologia);
         } else {
-            throw new RuntimeException("Patologia ya existe");
+            throw new IllegalArgumentException("Patologia ya existe");
         }
     }
 

@@ -27,7 +27,7 @@ public class CatalogoMedicamentos implements Iterable<Medicamento> {
         if (buscar(medicamento.getNombre()) == null) {
             medicamentos.add(medicamento);
         } else {
-            throw new RuntimeException("Medicamento ya existe");
+            throw new IllegalArgumentException("Medicamento ya existe");
         }
     }
 

@@ -23,7 +23,7 @@ public class Administrador extends Doctor {
         if (gestorSalas.buscar(s.getNombre()) == null) {
             gestorSalas.anadirSala(s);
         } else {
-            throw new RuntimeException("Sala ya existe");
+            throw new IllegalArgumentException("Sala ya existe");
         }
     }
 
