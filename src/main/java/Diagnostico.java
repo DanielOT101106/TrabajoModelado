@@ -22,7 +22,7 @@ public class Diagnostico {
 		this.observaciones = o;
 		this.estado = est;
 
-		if(CatalogoPatologias.getInstancia().patologias.contains(p)) {
+		if(CatalogoPatologias.getInstancia().contiene(p)) {
 			this.patologia = p;
 		} else  {
 			throw new IllegalArgumentException("Patologia inexistente");
