@@ -208,7 +208,7 @@ inv enfermedadesPasadasDef:
 
 
 
--- Que el DNI tenga formato español válido (8 dígitos + 1 letra mayúscula, pq entonces alguien podria poner patataSixSeven)
+-- Que el DNI tenga formato español válido (8 dígitos + 1 letra mayúscula)
 context Persona
   inv dniValido:
     not self.dni.oclIsUndefined() and
@@ -218,6 +218,7 @@ context Persona
     Set{'T','R','W','A','G','M','Y','F','P','D','X','B',
         'N','J','Z','S','Q','V','H','L','C','K','E'}->includes(self.dni.substring(9, 9))
 
+-- Que el teléfono sea un número positivo
   inv telefonoPositivo:
     self.telefono > 0
 
@@ -225,10 +226,18 @@ context Persona
 
 
 -- Fecha de alta de un empleado/médico mayor que su fecha de nacimiento
--- (Se pone en Empleado para cubrir a Doctor, Enfermero y Administrador, ya que Doctor hereda de Empleado)
 context Empleado
   inv fechaAltaPosteriorNacimiento:
-    self.fechaAlta > self.fechaNacimiento
+    (not self.fechaAlta.oclIsUndefined() and not self.fechaNacimiento.oclIsUndefined()) implies
+      (
+        let fAlta = self.fechaAlta.substring(7, 10).toInteger() * 10000 +
+                    self.fechaAlta.substring(4, 5).toInteger() * 100 +
+                    self.fechaAlta.substring(1, 2).toInteger() in
+        let fNac = self.fechaNacimiento.substring(7, 10).toInteger() * 10000 +
+                   self.fechaNacimiento.substring(4, 5).toInteger() * 100 +
+                   self.fechaNacimiento.substring(1, 2).toInteger() in
+          fAlta > fNac
+      )
 
 
 -- Un paciente no puede tener dos citas exactamente a la misma fecha y hora (salvo que una esté cancelada)
@@ -273,7 +282,7 @@ context Diagnostico
           )
       )
 
-
+--No puede haber una planta negativa
 context Sala
   inv plantaPositiva:
     self.planta > 0 
@@ -305,7 +314,6 @@ context CitaTratamiento
     self.empleado.oclIsKindOf(Doctor) or self.empleado.oclIsKindOf(Enfermero)
 
 -- Un empleado (Enfermero o Doctor) no puede tener dos citas de tratamiento solapadas
-context CitaTratamiento
   inv empleadoSinCitasTratamientoSolapadas:
     self.empleado.citasTratamiento->forAll(c |
       c <> self and c.estado <> EstadoCita::CANCELADA and self.estado <> EstadoCita::CANCELADA

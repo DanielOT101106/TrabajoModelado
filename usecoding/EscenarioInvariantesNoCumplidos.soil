@@ -1,0 +1,82 @@
+-- ============================================================================
+-- SCRIPT SOIL: Escenario básico con 1 rombo e invariantes incumplidas
+-- ============================================================================
+
+reset
+
+-- 1. INFRAESTRUCTURA
+!new Sala('salaTrauma1')
+!salaTrauma1.nombre := 'Box Traumatología 1'
+!salaTrauma1.planta := 1
+
+!new Patologia('patFracturaRadio')
+!patFracturaRadio.name := 'Fractura distal de radio'
+!patFracturaRadio.descripcion := 'Rotura en el extremo distal del radio'
+!patFracturaRadio.urgencia := Urgencia::ALTA
+!patFracturaRadio.categoriaGeneral := CategoriaGeneral::HuesoRoto
+
+!new Medicamento('medIbuprofeno')
+!medIbuprofeno.nombre := 'Ibuprofeno 600mg'
+!medIbuprofeno.requiereReceta := true
+
+-- 2. DOCTOR
+!new Doctor('docTrauma')
+!docTrauma.dni := '12345678Z'
+!docTrauma.nombre := 'Elena'
+!docTrauma.apellidos := 'Gómez Morales'
+!docTrauma.fechaNacimiento := '10-04-1980'
+!docTrauma.telefono := 600111222
+!docTrauma.idEmpleado := 'EMP-DOC-01'
+!docTrauma.fechaAlta := '15-09-2010'
+!docTrauma.especialidad := Especialidad::TRAUMATOLOGO
+
+-- 3. PACIENTE E HISTORIAL (Incumple enfermedadesActivasDef al dejar el Set vacío)
+!new Paciente('pac1')
+!pac1.dni := '55667788Z'
+!pac1.nombre := 'Mateo'
+!pac1.apellidos := 'Sánchez López'
+!pac1.fechaNacimiento := '14-05-1998'
+!pac1.telefono := 611222333
+
+!new HistorialClinico('hist1')
+!hist1.numeroHistoria := 'HC-2026-001'
+!hist1.fechaApertura := '10-01-2024'
+!hist1.enfermedadesActivas := Set{}
+!hist1.enfermedadesPasadas := Set{}
+!insert (pac1, hist1) into PacienteHistorial
+
+-- 4. CITA DE DIAGNÓSTICO Y DIAGNÓSTICO
+!new CitaDiagnostico('citaDiag1')
+!citaDiag1.fechaHora := '10-11-2026'
+!citaDiag1.duracionMin := 45
+!citaDiag1.estado := EstadoCita::REALIZADA
+!insert (pac1, citaDiag1) into PacienteCita
+!insert (salaTrauma1, citaDiag1) into SalaCita
+!insert (docTrauma, citaDiag1) into DoctorCitaDiagnostico
+
+!new Diagnostico('diag1')
+!diag1.fechaInicio := '10-11-2026'
+!diag1.sintomas := Sequence{'Dolor agudo en muñeca', 'Inflamación'}
+!diag1.observaciones := 'Inmovilización con férula.'
+!diag1.estado := EstadoEnfermedad::ACTIVA
+!insert (citaDiag1, diag1) into CitaDiagnosticoDiagnostico
+!insert (hist1, diag1) into HistorialClinicoDiagnostico
+!insert (diag1, patFracturaRadio) into DiagnosticoPatologia
+
+-- 5. TRATAMIENTO Y CITA DE TRATAMIENTO (Incumple fechasTratamientoCoherentes)
+!new Tratamiento('trat1')
+!trat1.fechaInicio := '10-11-2026'
+!trat1.fechaFin := '01-12-2026'
+!insert (trat1, medIbuprofeno) into TratamientoMedicamento
+
+!new CitaTratamiento('citaTrat1')
+!citaTrat1.fechaHora := '15-12-2026'
+!citaTrat1.duracionMin := 20
+!citaTrat1.estado := EstadoCita::PROGRAMADA
+!insert (pac1, citaTrat1) into PacienteCita
+!insert (salaTrauma1, citaTrat1) into SalaCita
+!insert (docTrauma, citaTrat1) into EmpleadoCitaTratamiento
+!insert (trat1, citaTrat1) into TratamientoCitaTratamiento
+
+-- 6. VERIFICACIÓN
+check
