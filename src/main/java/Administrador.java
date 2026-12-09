@@ -1,4 +1,4 @@
-public class Administrador extends Empleado {
+public class Administrador extends Doctor {
 
     private CatalogoPatologias catalogoPatologias = CatalogoPatologias.getInstancia();
     private CatalogoMedicamentos catalogoMedicamentos = CatalogoMedicamentos.getInstancia();
