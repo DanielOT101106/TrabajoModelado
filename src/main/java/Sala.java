@@ -30,6 +30,25 @@ public class Sala {
             LocalDateTime referencia,
             int duracionMin,
             Urgencia urgenciaNueva) {
+        HuecoSala hueco = calcularHueco(referencia, duracionMin, urgenciaNueva);
+        reprogramarCitasDesplazadas(
+                hueco.citasDesplazadas,
+                hueco.fechaHora.plusMinutes(duracionMin));
+        citas.sort(Comparator.comparing(Cita::getFechaHora));
+        return hueco.fechaHora;
+    }
+
+    public LocalDateTime calcularSiguienteHuecoLibre(
+            LocalDateTime referencia,
+            int duracionMin,
+            Urgencia urgenciaNueva) {
+        return calcularHueco(referencia, duracionMin, urgenciaNueva).fechaHora;
+    }
+
+    private HuecoSala calcularHueco(
+            LocalDateTime referencia,
+            int duracionMin,
+            Urgencia urgenciaNueva) {
         LocalDateTime inicioCandidato = referencia;
         citas.sort(Comparator.comparing(Cita::getFechaHora));
         List<Cita> citasDesplazadas;
@@ -65,11 +84,7 @@ public class Sala {
             }
         }
 
-        reprogramarCitasDesplazadas(
-                citasDesplazadas,
-                inicioCandidato.plusMinutes(duracionMin));
-        citas.sort(Comparator.comparing(Cita::getFechaHora));
-        return inicioCandidato;
+        return new HuecoSala(inicioCandidato, citasDesplazadas);
     }
 
     private void reprogramarCitasDesplazadas(
@@ -170,5 +185,15 @@ public class Sala {
 
     public List<Cita> getCitas() {
         return citas;
+    }
+
+    private static class HuecoSala {
+        private final LocalDateTime fechaHora;
+        private final List<Cita> citasDesplazadas;
+
+        private HuecoSala(LocalDateTime fechaHora, List<Cita> citasDesplazadas) {
+            this.fechaHora = fechaHora;
+            this.citasDesplazadas = citasDesplazadas;
+        }
     }
 }

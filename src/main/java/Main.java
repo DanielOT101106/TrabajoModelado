@@ -12,20 +12,38 @@ public class Main {
         Doctor doctor = new Doctor(
                 "D-101", new Date(), "12345678A", "Luis", "Pérez",
                 Fechas.parsear("12/03/1980"), "600123456", Especialidad.MEDICINA_GENERAL);
+        Doctor doctorTraumatologo = new Doctor(
+                "D-102", new Date(), "23456789B", "Elena", "Sánchez",
+                Fechas.parsear("18/07/1978"), "600123457", Especialidad.TRAUMATOLOGO);
+        Doctor doctorCardiologo = new Doctor(
+                "D-103", new Date(), "34567890C", "Pablo", "Díaz",
+                Fechas.parsear("27/11/1982"), "600123458", Especialidad.CARDIOLOGO);
         Enfermero enfermero = new Enfermero(
                 "E-204", new Date(), "87654321B", "Marta", "Ruiz",
                 Fechas.parsear("05/06/1985"), "600654321", "Consultas");
+        Enfermero enfermeroUrgencias = new Enfermero(
+                "E-205", new Date(), "98765432C", "Sergio", "López",
+                Fechas.parsear("14/02/1987"), "600654322", "Urgencias");
+        administrador.anadirEmpleado(doctor);
+        administrador.anadirEmpleado(doctorTraumatologo);
+        administrador.anadirEmpleado(doctorCardiologo);
+        administrador.anadirEmpleado(enfermero);
+        administrador.anadirEmpleado(enfermeroUrgencias);
+        demostrarDisponibilidad(doctorCardiologo);
+        demostrarSinDoctoresDisponibles(List.of(doctor, doctorTraumatologo, doctorCardiologo));
 
         Patologia fractura = new Patologia(
                 Urgencia.ALTA,
                 "Fractura de muñeca",
                 "Fractura no desplazada",
-                CategoriaGeneral.HuesoRoto);
+                CategoriaGeneral.HuesoRoto,
+                Especialidad.TRAUMATOLOGO);
         Patologia lumbalgia = new Patologia(
                 Urgencia.MEDIA,
                 "Lumbalgia",
                 "Dolor lumbar sin complicaciones",
-                CategoriaGeneral.Ejemplo);
+                CategoriaGeneral.Ejemplo,
+                Especialidad.MEDICINA_GENERAL);
         Medicamento ibuprofeno = new Medicamento("Ibuprofeno", true);
         Medicamento paracetamol = new Medicamento("Paracetamol", false);
         administrador.anadirPatologia(fractura);
@@ -41,11 +59,11 @@ public class Main {
                 catalogoMedicamentos,
                 catalogoPatologias);
         demostrarRechazoDeDuplicados(administrador);
-        demostrarPrioridadDeCitas(paciente, doctor, salaUrgencias);
+        demostrarPrioridadDeCitas(paciente, doctorCardiologo, salaUrgencias);
 
         System.out.println("\n--- Diagnóstico, tratamiento e historial ---");
-        CitaDiagnostico citaDiagnostico = CitaFactory.crearCitaDiagnostico(
-                paciente, 30, doctor, Urgencia.BAJA);
+        CitaDiagnostico citaDiagnostico = paciente.solicitarCitaDiagnostico(
+                30, Urgencia.BAJA);
         citaDiagnostico.reprogramar(citaDiagnostico.getFechaHora().plusMinutes(5));
         Diagnostico diagnostico = new Diagnostico(
                 paciente.getHistorial(),
@@ -57,7 +75,10 @@ public class Main {
                 "Movilidad conservada",
                 EstadoEnfermedad.ACTIVA);
         citaDiagnostico.registrarDiagnostico(diagnostico);
-        doctor.realizarDiagnostico(citaDiagnostico, paciente.getHistorial(), diagnostico);
+        citaDiagnostico.getDoctor().realizarDiagnostico(
+                citaDiagnostico, paciente.getHistorial(), diagnostico);
+        System.out.println("Doctor asignado al diagnóstico: "
+                + citaDiagnostico.getDoctor().getEspecialidad());
 
         System.out.println("Patologías asociadas a la cita: "
                 + nombres(citaDiagnostico.obtenerPatologias()));
@@ -67,15 +88,22 @@ public class Main {
         Tratamiento tratamiento = new Tratamiento(new Date(), null, diagnostico);
         tratamiento.setFechas(null, Fechas.formatear(new Date()));
         tratamiento.anadirMedicamento(ibuprofeno);
-        CitaTratamiento citaTratamiento = CitaFactory.crearCitaTratamiento(
-                paciente, 20, tratamiento, List.of(enfermero));
+        CitaTratamiento citaTratamiento = paciente.solicitarCitaTratamiento(20, 2);
         enfermero.atenderCita(citaTratamiento);
-        paciente.SolicitarCitaTratamiento();
-        paciente.SolicitarCitaDiagnostico();
+        System.out.println("Equipo de tratamiento específico: "
+                + citaTratamiento.getEmpleados().size()
+                + " profesionales (incluye al doctor especialista)");
+        System.out.println("Incluye traumatólogo y enfermero: "
+                + citaTratamiento.getEmpleados().stream()
+                        .anyMatch(personal -> personal instanceof Doctor asignado
+                                && asignado.getEspecialidad() == Especialidad.TRAUMATOLOGO)
+                + " / "
+                + citaTratamiento.getEmpleados().stream()
+                        .anyMatch(Enfermero.class::isInstance));
         diagnostico.cerrar();
 
         CitaDiagnostico citaSinTratamiento = CitaFactory.crearCitaDiagnostico(
-                paciente, 20, doctor, Urgencia.BAJA);
+                paciente, 20, doctorTraumatologo, Urgencia.BAJA);
         Diagnostico diagnosticoSinTratamiento = new Diagnostico(
                 paciente.getHistorial(),
                 citaSinTratamiento,
@@ -86,11 +114,16 @@ public class Main {
                 "Sin signos de alarma",
                 EstadoEnfermedad.ACTIVA);
         citaSinTratamiento.registrarDiagnostico(diagnosticoSinTratamiento);
-        doctor.realizarDiagnostico(
+        citaSinTratamiento.getDoctor().realizarDiagnostico(
                 citaSinTratamiento,
                 paciente.getHistorial(),
                 diagnosticoSinTratamiento);
+        System.out.println("Doctor de otra especialidad asignado al diagnóstico: "
+                + citaSinTratamiento.getDoctor().getEspecialidad());
         diagnosticoSinTratamiento.cerrar();
+
+        demostrarTratamientosGenerales(paciente, lumbalgia, enfermero, doctor);
+        demostrarFaltaDePersonal(paciente, tratamiento);
 
         System.out.println("Cita de diagnóstico: " + citaDiagnostico.getEstado());
         System.out.println("Cita de tratamiento: " + citaTratamiento.getEstado());
@@ -100,8 +133,8 @@ public class Main {
         System.out.println("Citas registradas en el paciente: " + paciente);
 
         System.out.println("\n--- Cancelación y limpieza de sala ---");
-        CitaDiagnostico citaCancelada = CitaFactory.crearCitaDiagnostico(
-                paciente, 15, doctor, Urgencia.BAJA);
+        CitaDiagnostico citaCancelada = paciente.solicitarCitaDiagnostico(
+                15, Urgencia.BAJA);
         citaCancelada.cancelar();
         int citasAntesDeLimpiar = salaGeneral.getCitas().size();
         salaGeneral.limpiarCitasFinalizadas();
@@ -113,6 +146,88 @@ public class Main {
         System.out.println("Próximo hueco normal: "
                 + salaGeneral.obtenerSiguienteHuecoLibre(
                         LocalDateTime.now(), 30, Urgencia.BAJA));
+        System.out.println("Citas de diagnóstico asignadas al doctor general: "
+                + doctor.getCitasDiagnostico().size());
+        System.out.println("Citas de tratamiento registradas para el doctor general: "
+                + doctor.getCitasTratamiento().size());
+    }
+
+    private static void demostrarDisponibilidad(Doctor doctor) {
+        LocalDateTime inicio = LocalDateTime.now().plusDays(1);
+        CitaDiagnostico ocupacion = new CitaDiagnostico(
+                null, null, inicio, 60, doctor, Urgencia.BAJA);
+        doctor.asignarCita(ocupacion);
+        boolean bloqueaSolapamiento = !doctor.estaDisponible(inicio.plusMinutes(30), 15);
+        ocupacion.cancelar();
+        boolean liberaTrasCancelar = doctor.estaDisponible(inicio.plusMinutes(30), 15);
+        System.out.println("Disponibilidad detecta solapamiento y cancelación: "
+                + bloqueaSolapamiento + " / " + liberaTrasCancelar);
+    }
+
+    private static void demostrarSinDoctoresDisponibles(List<Doctor> doctores) {
+        LocalDateTime inicio = LocalDateTime.now().plusDays(2);
+        List<CitaDiagnostico> ocupaciones = doctores.stream()
+                .map(doctor -> new CitaDiagnostico(
+                        null, null, inicio, 60, doctor, Urgencia.BAJA))
+                .toList();
+        for (int i = 0; i < doctores.size(); i++) {
+            doctores.get(i).asignarCita(ocupaciones.get(i));
+        }
+        boolean noHayDoctores = GestorEmpleados.getInstancia()
+                .buscarDoctoresDisponibles(inicio, 30)
+                .isEmpty();
+        ocupaciones.forEach(CitaDiagnostico::cancelar);
+        System.out.println("El gestor detecta que no hay doctores disponibles: " + noHayDoctores);
+    }
+
+    private static void demostrarTratamientosGenerales(
+            Paciente paciente,
+            Patologia patologiaGeneral,
+            Enfermero enfermero,
+            Doctor doctor) {
+        System.out.println("\n--- Tratamientos generales con doctor o enfermero ---");
+        Diagnostico diagnosticoDoctor = crearDiagnostico(paciente, patologiaGeneral);
+        Tratamiento tratamientoDoctor = new Tratamiento(new Date(), null, diagnosticoDoctor);
+        CitaTratamiento citaConDoctor = CitaFactory.crearCitaTratamiento(
+                paciente, 15, tratamientoDoctor, List.of(doctor));
+        System.out.println("Tratamiento general asignado a doctor: "
+                + (citaConDoctor.getEmpleados().iterator().next() instanceof Doctor));
+
+        Diagnostico diagnosticoEnfermero = crearDiagnostico(paciente, patologiaGeneral);
+        Tratamiento tratamientoEnfermero =
+                new Tratamiento(new Date(), null, diagnosticoEnfermero);
+        CitaTratamiento citaConEnfermero = CitaFactory.crearCitaTratamiento(
+                paciente, 15, tratamientoEnfermero, List.of(enfermero));
+        System.out.println("Tratamiento general asignado solo a enfermero: "
+                + (citaConEnfermero.getEmpleados().iterator().next() instanceof Enfermero));
+    }
+
+    private static Diagnostico crearDiagnostico(Paciente paciente, Patologia patologia) {
+        CitaDiagnostico cita = paciente.solicitarCitaDiagnostico(10, Urgencia.BAJA);
+        Diagnostico diagnostico = new Diagnostico(
+                paciente.getHistorial(),
+                cita,
+                patologia,
+                null,
+                Fechas.formatear(new Date()),
+                "Seguimiento",
+                "Sin complicaciones",
+                EstadoEnfermedad.ACTIVA);
+        cita.registrarDiagnostico(diagnostico);
+        cita.getDoctor().realizarDiagnostico(cita, paciente.getHistorial(), diagnostico);
+        return diagnostico;
+    }
+
+    private static void demostrarFaltaDePersonal(Paciente paciente, Tratamiento tratamiento) {
+        System.out.println("\n--- Falta de personal para un tratamiento específico ---");
+        boolean solicitudRechazada = false;
+        try {
+            CitaFactory.crearCitaTratamiento(paciente, 15, tratamiento, 6);
+        } catch (IllegalStateException exception) {
+            solicitudRechazada = true;
+            System.out.println("Solicitud rechazada: " + exception.getMessage());
+        }
+        System.out.println("No se agenda sin equipo suficiente: " + solicitudRechazada);
     }
 
     private static void demostrarCatalogos(
@@ -130,7 +245,8 @@ public class Main {
                 Urgencia.ALTA,
                 "FRACTURA DE MUÑECA",
                 "Coincide por nombre normalizado",
-                CategoriaGeneral.HuesoRoto);
+                CategoriaGeneral.HuesoRoto,
+                Especialidad.TRAUMATOLOGO);
         System.out.println("Búsqueda por patología equivalente: "
                 + (catalogoPatologias.buscar(patologiaEquivalente) != null));
         System.out.println("Requiere receta: "
