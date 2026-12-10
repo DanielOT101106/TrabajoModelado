@@ -15,6 +15,9 @@ public abstract class Persona {
 	}
 
 	public Persona(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono) {
+		ReglasDominio.validarDni(dni);
+		ReglasDominio.validarTelefono(telefono);
+		ReglasDominio.validarFechaCivil(fechaNacimiento);
 		this.dni = dni;
 		this.nombre = nombre;
 		this.apellidos = apellidos;
@@ -79,6 +82,15 @@ public abstract class Persona {
 			String apellidos,
 			Date fechaNacimiento,
 			String telefono) {
+		if (dni != null) {
+			ReglasDominio.validarDni(dni);
+		}
+		if (telefono != null) {
+			ReglasDominio.validarTelefono(telefono);
+		}
+		if (fechaNacimiento != null) {
+			ReglasDominio.validarFechaCivil(fechaNacimiento);
+		}
 		if (dni != null) {
 			this.setDni(dni);
 		}

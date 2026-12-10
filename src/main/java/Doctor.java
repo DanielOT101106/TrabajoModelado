@@ -36,7 +36,13 @@ public class Doctor extends Empleado {
     }
 
     void registrarCitaDiagnostico(CitaDiagnostico cita) {
-        citasDiagnostico.add(cita);
+        if (!citasDiagnostico.contains(cita)) {
+            citasDiagnostico.add(cita);
+        }
+    }
+
+    void eliminarCitaDiagnostico(CitaDiagnostico cita) {
+        citasDiagnostico.remove(cita);
     }
 
     public Collection<CitaDiagnostico> getCitasDiagnostico() {
@@ -44,7 +50,16 @@ public class Doctor extends Empleado {
     }
 
     public void realizarDiagnostico(CitaDiagnostico c, HistorialClinico h, Diagnostico d) {
-        c.marcarCompletada();
+        if (c == null
+                || h == null
+                || d == null
+                || d.citadDiagnostico != c
+                || c.getDoctor() != this) {
+            throw new IllegalArgumentException(
+                    "La cita, el historial y el diagnóstico deben estar relacionados");
+        }
+        h.validarDiagnostico(d);
+        c.registrarDiagnostico(d);
         h.registrarDiagnostico(d);
     }
 

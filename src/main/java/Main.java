@@ -8,7 +8,7 @@ public class Main {
         CatalogoMedicamentos catalogoMedicamentos = CatalogoMedicamentos.getInstancia();
         CatalogoPatologias catalogoPatologias = CatalogoPatologias.getInstancia();
         Paciente paciente = new Paciente(
-                "7718234H", "Ana", "García López", "21/12/2006", "62314661");
+                "07718234H", "Ana", "García López", "21/12/2006", "62314661");
         Doctor doctor = new Doctor(
                 "D-101", new Date(), "12345678A", "Luis", "Pérez",
                 Fechas.parsear("12/03/1980"), "600123456", Especialidad.MEDICINA_GENERAL);
@@ -52,7 +52,7 @@ public class Main {
         administrador.anadirMedicamento(paracetamol);
 
         Sala salaGeneral = administrador.crearSala(TipoSala.NORMAL, "Consulta 1", 1);
-        Sala salaUrgencias = administrador.crearSala(TipoSala.URGENCIAS, "Urgencias 1", 0);
+        Sala salaUrgencias = administrador.crearSala(TipoSala.URGENCIAS, "Urgencias 1", 1);
 
         demostrarCatalogos(
                 administrador,
@@ -86,7 +86,11 @@ public class Main {
                 + nombres(paciente.getHistorial().getPatologiasActivas()));
 
         Tratamiento tratamiento = new Tratamiento(new Date(), null, diagnostico);
-        tratamiento.setFechas(null, Fechas.formatear(new Date()));
+        tratamiento.setFechas(
+                null,
+                Fechas.formatear(Date.from(
+                        java.time.LocalDate.now().plusDays(30)
+                                .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant())));
         tratamiento.anadirMedicamento(ibuprofeno);
         CitaTratamiento citaTratamiento = paciente.solicitarCitaTratamiento(20, 2);
         enfermero.atenderCita(citaTratamiento);
@@ -192,6 +196,7 @@ public class Main {
                 paciente, 15, tratamientoDoctor, List.of(doctor));
         System.out.println("Tratamiento general asignado a doctor: "
                 + (citaConDoctor.getEmpleados().iterator().next() instanceof Doctor));
+        diagnosticoDoctor.cerrar();
 
         Diagnostico diagnosticoEnfermero = crearDiagnostico(paciente, patologiaGeneral);
         Tratamiento tratamientoEnfermero =
@@ -292,7 +297,7 @@ public class Main {
                 salaUrgencias,
                 citaBajaInicial,
                 20,
-                doctor,
+                null,
                 Urgencia.BAJA);
         salaUrgencias.agregarCitaACola(citaBaja);
 
