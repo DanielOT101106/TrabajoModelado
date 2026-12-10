@@ -50,9 +50,11 @@ public class CatalogoPatologias implements Iterable<Patologia> {
     }
 
     public Patologia buscar(Patologia s) {
+        if (s == null) {
+            return null;
+        }
         for (Patologia patologia : this) {
-            if (Normalizador.normalizar(s.getName())
-                    .equals(Normalizador.normalizar(patologia.getName()))) {
+            if (patologia.equals(s)) {
                 return patologia;
             }
         }

@@ -27,15 +27,31 @@ public class Paciente extends Persona {
         citas.remove(cita);
     }
 
-	public void SolicitarCitaTratamiento() {
-		//Asumimos que la cita tratamiento se solicita justo después de una cita de diagnóstico por lo que el tratamiento será el del ultimo diagnostico
-		CitaFactory.crearCitaTratamiento(this, 60, historial.getDiagnosticos().getLast().tratamiento, null );
-	}
+    public CitaTratamiento solicitarCitaTratamiento(
+            int duracionMin,
+            int numeroPersonalNecesario) {
+        if (historial.getDiagnosticos().isEmpty()) {
+            throw new IllegalStateException("El paciente no tiene un diagnóstico para tratar");
+        }
+        Tratamiento tratamiento = historial.getDiagnosticos().getLast().tratamiento;
+        if (tratamiento == null) {
+            throw new IllegalStateException("El último diagnóstico no tiene tratamiento asociado");
+        }
+        return CitaFactory.crearCitaTratamiento(
+                this, duracionMin, tratamiento, numeroPersonalNecesario);
+    }
 
-	public void SolicitarCitaDiagnostico() {
-		// TODO - implement
-		CitaFactory.crearCitaDiagnostico(this, 60, null, null);
-	}
+    public CitaTratamiento SolicitarCitaTratamiento() {
+        return solicitarCitaTratamiento(60, 1);
+    }
+
+    public CitaDiagnostico solicitarCitaDiagnostico(int duracionMin, Urgencia urgencia) {
+        return CitaFactory.crearCitaDiagnostico(this, duracionMin, urgencia);
+    }
+
+    public CitaDiagnostico SolicitarCitaDiagnostico() {
+        return solicitarCitaDiagnostico(60, Urgencia.BAJA);
+    }
 
     public HistorialClinico getHistorial() {
         return historial;
