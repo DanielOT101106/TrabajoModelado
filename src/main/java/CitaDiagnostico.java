@@ -31,14 +31,41 @@ public class CitaDiagnostico extends Cita {
             Doctor doctor,
             Urgencia urgencia) {
         super(paciente, sala, fechaHora, duracionMin);
+        if (doctor != null && paciente != null && doctor.getDni().equals(paciente.getDni())) {
+            throw new IllegalArgumentException("El doctor no puede ser el propio paciente");
+        }
         this.doctor = doctor;
         this.diagnosticos = new ArrayList<>();
         this.urgencia = urgencia != null ? urgencia : Urgencia.BAJA;
+        if (doctor != null) {
+            doctor.validarDisponibilidadCita(fechaHora, duracionMin, this);
+        }
+        if (getPaciente() != null) {
+            getPaciente().validarCita(this);
+            registrarPaciente();
+        }
+        if (getSala() != null) {
+            getSala().validarDisponibilidadCita(fechaHora, duracionMin, this);
+            getSala().agregarCitaACola(this);
+        }
+        if (doctor != null) {
+            doctor.asignarCita(this);
+        }
     }
 
     public void registrarDiagnostico(Diagnostico d) {
         if (d != null) {
-            this.diagnosticos.add(d);
+            if (d.citadDiagnostico != this) {
+                throw new IllegalArgumentException(
+                        "El diagnóstico debe pertenecer a esta cita");
+            }
+            if (d.historial != null) {
+                d.historial.validarDiagnostico(d);
+            }
+            if (diagnosticos.stream().noneMatch(actual -> actual == d)) {
+                this.diagnosticos.add(d);
+            }
+            marcarCompletada();
         }
     }
 
@@ -59,11 +86,29 @@ public class CitaDiagnostico extends Cita {
     }
 
     public void setDoctor(Doctor doctor) {
+        if (doctor != null && getPaciente() != null
+                && doctor.getDni().equals(getPaciente().getDni())) {
+            throw new IllegalArgumentException("El doctor no puede ser el propio paciente");
+        }
+        if (this.doctor == doctor) {
+            return;
+        }
+        if (doctor != null) {
+            doctor.validarDisponibilidadCita(getFechaHora(), getDuracionMin(), this);
+        }
+        Doctor doctorAnterior = this.doctor;
         this.doctor = doctor;
+        if (doctorAnterior != null) {
+            doctorAnterior.eliminarCita(this);
+            doctorAnterior.eliminarCitaDiagnostico(this);
+        }
+        if (doctor != null) {
+            doctor.asignarCita(this);
+        }
     }
 
     public Collection<Diagnostico> getDiagnosticos() {
-        return diagnosticos;
+        return List.copyOf(diagnosticos);
     }
 
     public Urgencia getUrgencia() {

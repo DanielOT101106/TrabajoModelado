@@ -10,6 +10,9 @@ public class Sala {
     private List<Cita> citas;
 
     public Sala(String nombre, int planta) {
+        if (planta <= 0) {
+            throw new IllegalArgumentException("La planta debe ser positiva");
+        }
         this.nombre = nombre;
         this.planta = planta;
         this.citas = new ArrayList<>();
@@ -17,9 +20,30 @@ public class Sala {
 
     public void agregarCitaACola(Cita cita) {
         if (cita != null && !citas.contains(cita)) {
+            if (cita.getEstado() == EstadoCita.PROGRAMADA) {
+                validarDisponibilidadCita(cita.getFechaHora(), cita.getDuracionMin(), cita);
+            }
             citas.add(cita);
             citas.sort(Comparator.comparing(Cita::getFechaHora));
         }
+    }
+
+    void validarDisponibilidadCita(
+            LocalDateTime fechaHora,
+            int duracionMin,
+            Cita citaIgnorada) {
+        var otrasCitas = citas.stream()
+                .filter(cita -> cita != citaIgnorada)
+                .toList();
+        ReglasDominio.validarNoSolapamiento(
+                fechaHora,
+                duracionMin,
+                otrasCitas,
+                "La sala ya tiene una cita en ese horario");
+    }
+
+    void eliminarCita(Cita cita) {
+        citas.remove(cita);
     }
 
     public void limpiarCitasFinalizadas() {
@@ -99,7 +123,7 @@ public class Sala {
                     primerHueco,
                     cita.getDuracionMin(),
                     citasOcupadas);
-            cita.reprogramar(nuevoInicio);
+            cita.reprogramarPorSala(nuevoInicio);
             citasOcupadas.add(cita);
         }
     }
@@ -184,7 +208,7 @@ public class Sala {
     }
 
     public List<Cita> getCitas() {
-        return citas;
+        return List.copyOf(citas);
     }
 
     private static class HuecoSala {

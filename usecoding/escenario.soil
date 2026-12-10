@@ -22,12 +22,14 @@ reset
 !patMelanoma.descripcion := 'Lesión cutánea pigmentada extirpada con éxito'
 !patMelanoma.urgencia := Urgencia::ALTA
 !patMelanoma.categoriaGeneral := CategoriaGeneral::Cancer
+!patMelanoma.especialidad := Especialidad::MEDICINA_GENERAL
 
 !new Patologia('patFracturaRadio')
 !patFracturaRadio.name := 'Fractura distal de radio'
 !patFracturaRadio.descripcion := 'Rotura en el extremo distal del hueso radio tras caída'
 !patFracturaRadio.urgencia := Urgencia::ALTA
 !patFracturaRadio.categoriaGeneral := CategoriaGeneral::HuesoRoto
+!patFracturaRadio.especialidad := Especialidad::TRAUMATOLOGO
 
 !new Medicamento('medCrema')
 !medCrema.nombre := 'Crema Cicatrizante SPF50'
@@ -45,20 +47,20 @@ reset
 !adminHospital.dni := '44332211M'
 !adminHospital.nombre := 'Javier'
 !adminHospital.apellidos := 'Torres Vega'
-!adminHospital.fechaNacimiento := '08-02-1985'
-!adminHospital.telefono := 600777888
+!adminHospital.fechaNacimiento := Fecha(8, 2, 1985)
+!adminHospital.telefono := '600777888'
 !adminHospital.idEmpleado := 'EMP-ADM-01'
-!adminHospital.fechaAlta := '25-06-2015'
+!adminHospital.fechaAlta := Fecha(25, 6, 2015)
 !adminHospital.especialidad := Especialidad::MEDICINA_GENERAL
 
 !new Doctor('docTrauma')
 !docTrauma.dni := '12345678Z'
 !docTrauma.nombre := 'Elena'
 !docTrauma.apellidos := 'Gómez Morales'
-!docTrauma.fechaNacimiento := '10-04-1980'
-!docTrauma.telefono := 600111222
+!docTrauma.fechaNacimiento := Fecha(10, 4, 1980)
+!docTrauma.telefono := '600111222'
 !docTrauma.idEmpleado := 'EMP-DOC-01'
-!docTrauma.fechaAlta := '15-09-2010'
+!docTrauma.fechaAlta := Fecha(15, 9, 2010)
 !docTrauma.especialidad := Especialidad::TRAUMATOLOGO
 
 -- ============================================================================
@@ -69,12 +71,12 @@ reset
 !pac1.dni := '55667788Z'
 !pac1.nombre := 'Mateo'
 !pac1.apellidos := 'Sánchez López'
-!pac1.fechaNacimiento := '14-05-1998'
-!pac1.telefono := 611222333
+!pac1.fechaNacimiento := Fecha(14, 5, 1998)
+!pac1.telefono := '611222333'
 
 !new HistorialClinico('hist1')
 !hist1.numeroHistoria := 'HC-2026-001'
-!hist1.fechaApertura := '10-01-2024'
+!hist1.fechaApertura := Fecha(10, 1, 2024)
 !hist1.enfermedadesActivas := Set{patFracturaRadio}
 !hist1.enfermedadesPasadas := Set{patMelanoma}
 !insert (pac1, hist1) into PacienteHistorial
@@ -84,17 +86,18 @@ reset
 -- ============================================================================
 
 !new CitaDiagnostico('citaDiag1')
-!citaDiag1.fechaHora := '15-03-2025'
+!citaDiag1.fechaHora := FechaHora(2025, 3, 15, 10, 0, 0, 0)
 !citaDiag1.duracionMin := 30
 !citaDiag1.estado := EstadoCita::REALIZADA
+!citaDiag1.urgencia := Urgencia::MEDIA
 !insert (pac1, citaDiag1) into PacienteCita
 !insert (salaDerma1, citaDiag1) into SalaCita
 !insert (adminHospital, citaDiag1) into DoctorCitaDiagnostico
 
 !new Diagnostico('diag1')
-!diag1.fechaInicio := '15-03-2025'
-!diag1.fechaFin := '20-06-2025'
-!diag1.sintomas := Sequence{'Lunar asimétrico', 'Cambio de coloración'}
+!diag1.fechaInicio := Fecha(15, 3, 2025)
+!diag1.fechaFin := Fecha(20, 6, 2025)
+!diag1.sintomas := 'Lunar asimétrico; cambio de coloración'
 !diag1.observaciones := 'Extirpación completa con márgenes limpios. Alta médica.'
 !diag1.estado := EstadoEnfermedad::SUPERADA
 !insert (citaDiag1, diag1) into CitaDiagnosticoDiagnostico
@@ -102,14 +105,16 @@ reset
 !insert (diag1, patMelanoma) into DiagnosticoPatologia
 
 !new Tratamiento('tratMelanoma')
-!tratMelanoma.fechaInicio := '15-03-2025'
-!tratMelanoma.fechaFin := '20-06-2025'
+!tratMelanoma.fechaInicio := Fecha(15, 3, 2025)
+!tratMelanoma.fechaFin := Fecha(20, 6, 2025)
+!insert (diag1, tratMelanoma) into TratamientoDiagnostico
 !insert (tratMelanoma, medCrema) into TratamientoMedicamento
 
 !new CitaTratamiento('citaTrat1')
-!citaTrat1.fechaHora := '10-04-2025'
+!citaTrat1.fechaHora := FechaHora(2025, 4, 10, 10, 0, 0, 0)
 !citaTrat1.duracionMin := 20
 !citaTrat1.estado := EstadoCita::REALIZADA
+!citaTrat1.numeroPersonalNecesario := 1
 !insert (pac1, citaTrat1) into PacienteCita
 !insert (salaDerma1, citaTrat1) into SalaCita
 !insert (adminHospital, citaTrat1) into EmpleadoCitaTratamiento
@@ -120,16 +125,17 @@ reset
 -- ============================================================================
 
 !new CitaDiagnostico('citaDiag2')
-!citaDiag2.fechaHora := '10-11-2026'
+!citaDiag2.fechaHora := FechaHora(2026, 11, 10, 10, 0, 0, 0)
 !citaDiag2.duracionMin := 45
 !citaDiag2.estado := EstadoCita::REALIZADA
+!citaDiag2.urgencia := Urgencia::ALTA
 !insert (pac1, citaDiag2) into PacienteCita
 !insert (salaTrauma2, citaDiag2) into SalaCita
 !insert (docTrauma, citaDiag2) into DoctorCitaDiagnostico
 
 !new Diagnostico('diag2')
-!diag2.fechaInicio := '10-11-2026'
-!diag2.sintomas := Sequence{'Dolor agudo en muñeca', 'Inflamación', 'Impotencia funcional'}
+!diag2.fechaInicio := Fecha(10, 11, 2026)
+!diag2.sintomas := 'Dolor agudo en muñeca; inflamación; impotencia funcional'
 !diag2.observaciones := 'Confirmado mediante radiografía. Inmovilización con férula.'
 !diag2.estado := EstadoEnfermedad::ACTIVA
 !insert (citaDiag2, diag2) into CitaDiagnosticoDiagnostico
@@ -137,14 +143,16 @@ reset
 !insert (diag2, patFracturaRadio) into DiagnosticoPatologia
 
 !new Tratamiento('tratFractura')
-!tratFractura.fechaInicio := '10-11-2026'
-!tratFractura.fechaFin := '20-12-2026'
+!tratFractura.fechaInicio := Fecha(10, 11, 2026)
+!tratFractura.fechaFin := Fecha(20, 12, 2026)
+!insert (diag2, tratFractura) into TratamientoDiagnostico
 !insert (tratFractura, medIbuprofeno) into TratamientoMedicamento
 
 !new CitaTratamiento('citaTrat2')
-!citaTrat2.fechaHora := '15-12-2026'
+!citaTrat2.fechaHora := FechaHora(2026, 12, 15, 10, 0, 0, 0)
 !citaTrat2.duracionMin := 20
 !citaTrat2.estado := EstadoCita::PROGRAMADA
+!citaTrat2.numeroPersonalNecesario := 1
 !insert (pac1, citaTrat2) into PacienteCita
 !insert (salaTrauma2, citaTrat2) into SalaCita
 !insert (docTrauma, citaTrat2) into EmpleadoCitaTratamiento

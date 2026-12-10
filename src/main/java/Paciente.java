@@ -1,10 +1,11 @@
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 
 public class Paciente extends Persona {
 
     HistorialClinico historial;
-    Collection<Cita> citas;
+    private Collection<Cita> citas;
 
     public Paciente(
             String dni,
@@ -19,12 +20,60 @@ public class Paciente extends Persona {
 
     void registrarCita(Cita cita) {
         if (cita != null && !citas.contains(cita)) {
+            validarCita(cita);
             citas.add(cita);
         }
     }
 
+    void validarCita(Cita cita) {
+        if (cita.getEstado() != EstadoCita.PROGRAMADA) {
+            return;
+        }
+        validarDisponibilidadCita(cita.getFechaHora(), cita.getDuracionMin(), cita);
+    }
+
+    void validarDisponibilidadCita(
+            LocalDateTime fechaHora,
+            int duracionMin,
+            Cita citaIgnorada) {
+        var otrasCitas = citas.stream()
+                .filter(actual -> actual != citaIgnorada)
+                .toList();
+        ReglasDominio.validarNoSolapamiento(
+                fechaHora,
+                duracionMin,
+                otrasCitas,
+                "El paciente ya tiene una cita en ese horario");
+    }
+
     void eliminarCita(Cita cita) {
         citas.remove(cita);
+    }
+
+    LocalDateTime siguienteHuecoDisponible(LocalDateTime referencia, int duracionMin) {
+        LocalDateTime candidato = referencia;
+        while (true) {
+            LocalDateTime finCandidato = candidato.plusMinutes(duracionMin);
+            LocalDateTime finConflicto = null;
+            for (Cita cita : citas) {
+                if (cita.getEstado() != EstadoCita.PROGRAMADA
+                        || cita.getFechaHora() == null
+                        || cita.getDuracionMin() <= 0) {
+                    continue;
+                }
+                LocalDateTime finCita =
+                        cita.getFechaHora().plusMinutes(cita.getDuracionMin());
+                if (candidato.isBefore(finCita)
+                        && cita.getFechaHora().isBefore(finCandidato)
+                        && (finConflicto == null || finCita.isAfter(finConflicto))) {
+                    finConflicto = finCita;
+                }
+            }
+            if (finConflicto == null) {
+                return candidato;
+            }
+            candidato = finConflicto;
+        }
     }
 
     public CitaTratamiento solicitarCitaTratamiento(

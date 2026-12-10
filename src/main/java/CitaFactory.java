@@ -12,7 +12,7 @@ public class CitaFactory {
             Urgencia urgenciaEstimada) {
         validarDuracion(duracionMin);
         Urgencia urgencia = urgenciaEstimada != null ? urgenciaEstimada : Urgencia.BAJA;
-        AsignacionHueco hueco = buscarMejorHueco(duracionMin, urgencia);
+        AsignacionHueco hueco = buscarMejorHueco(paciente, duracionMin, urgencia);
         Doctor doctorAsignado = doctor != null
                 ? doctor
                 : buscarDoctorDisponible(hueco.fechaHora, duracionMin);
@@ -70,7 +70,7 @@ public class CitaFactory {
         Urgencia urgencia = patologia.getUrgencia() != null
                 ? patologia.getUrgencia()
                 : Urgencia.BAJA;
-        AsignacionHueco hueco = buscarMejorHueco(duracionMin, urgencia);
+        AsignacionHueco hueco = buscarMejorHueco(paciente, duracionMin, urgencia);
         List<Empleado> equipo = seleccionarEquipo(
                 patologia,
                 numeroPersonalNecesario,
@@ -193,7 +193,10 @@ public class CitaFactory {
         }
     }
 
-    private static AsignacionHueco buscarMejorHueco(int duracionMin, Urgencia urgencia) {
+    private static AsignacionHueco buscarMejorHueco(
+            Paciente paciente,
+            int duracionMin,
+            Urgencia urgencia) {
         Collection<Sala> todasLasSalas = GestorSalas.getInstancia().getSalas();
         List<Sala> salasCandidatas = new ArrayList<>();
         boolean requiereUrgencias = urgencia == Urgencia.ALTA;
@@ -212,16 +215,30 @@ public class CitaFactory {
         }
 
         Sala mejorSala = null;
+        LocalDateTime referenciaMejorHueco = referencia;
         LocalDateTime horaMasTemprana = null;
         for (Sala sala : salasCandidatas) {
+            LocalDateTime referenciaSala = referencia;
             LocalDateTime disponibleEnSala =
-                    sala.calcularSiguienteHuecoLibre(referencia, duracionMin, urgencia);
+                    sala.calcularSiguienteHuecoLibre(referenciaSala, duracionMin, urgencia);
+            if (paciente != null) {
+                LocalDateTime huecoPaciente =
+                        paciente.siguienteHuecoDisponible(disponibleEnSala, duracionMin);
+                while (!huecoPaciente.equals(disponibleEnSala)) {
+                    referenciaSala = huecoPaciente;
+                    disponibleEnSala = sala.calcularSiguienteHuecoLibre(
+                            referenciaSala, duracionMin, urgencia);
+                    huecoPaciente =
+                            paciente.siguienteHuecoDisponible(disponibleEnSala, duracionMin);
+                }
+            }
             if (horaMasTemprana == null || disponibleEnSala.isBefore(horaMasTemprana)) {
                 horaMasTemprana = disponibleEnSala;
                 mejorSala = sala;
+                referenciaMejorHueco = referenciaSala;
             }
         }
-        return new AsignacionHueco(mejorSala, referencia, horaMasTemprana);
+        return new AsignacionHueco(mejorSala, referenciaMejorHueco, horaMasTemprana);
     }
 
     private static class AsignacionHueco {

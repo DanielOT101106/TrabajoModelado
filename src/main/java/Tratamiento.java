@@ -13,6 +13,11 @@ public class Tratamiento {
 
 
     Tratamiento(Date fechaInicio, Date fechaFin, Diagnostico diagnostico) {
+        ReglasDominio.validarFechasTratamiento(fechaInicio, fechaFin);
+        if (diagnostico != null && diagnostico.tratamiento != null) {
+            throw new IllegalArgumentException(
+                    "El diagnóstico ya tiene un tratamiento asociado");
+        }
         this.fechaInicio = fechaInicio;
         this.fechaFin = fechaFin;
         this.diagnostico = diagnostico;
@@ -24,18 +29,32 @@ public class Tratamiento {
     }
 
     void establecerDiagnostico(Diagnostico diagnostico) {
+        if (diagnostico != null && this.diagnostico != null && this.diagnostico != diagnostico) {
+            throw new IllegalArgumentException(
+                    "El tratamiento ya pertenece a otro diagnóstico");
+        }
+        if (diagnostico != null
+                && diagnostico.tratamiento != null
+                && diagnostico.tratamiento != this) {
+            throw new IllegalArgumentException(
+                    "El diagnóstico ya tiene un tratamiento asociado");
+        }
         this.diagnostico = diagnostico;
     }
 
     public void setFechas(String fechaInicio, String fechaFin) {
+        Date nuevaFechaInicio = this.fechaInicio;
+        Date nuevaFechaFin = this.fechaFin;
         if (fechaInicio != null) {
-            Date fechaIni = Fechas.parsear(fechaInicio);
-            this.fechaInicio = fechaIni;
+            nuevaFechaInicio = Fechas.parsear(fechaInicio);
         }
         if (fechaFin != null) {
-            Date fechaEnd = Fechas.parsear(fechaFin);
-            this.fechaFin = fechaEnd;
+            nuevaFechaFin = Fechas.parsear(fechaFin);
         }
+        ReglasDominio.validarFechasTratamiento(nuevaFechaInicio, nuevaFechaFin);
+        validarCitasEnPeriodo(nuevaFechaInicio, nuevaFechaFin);
+        this.fechaInicio = nuevaFechaInicio;
+        this.fechaFin = nuevaFechaFin;
     }
 
     public Date getFechaInicio() {
@@ -49,14 +68,49 @@ public class Tratamiento {
 
     public void anadirMedicamento(Medicamento m) {
         if (CatalogoMedicamentos.getInstancia().contiene(m)) {
-            medicamentos.add(m);
+            if (!medicamentos.contains(m)) {
+                medicamentos.add(m);
+            }
         } else {
             throw new IllegalArgumentException("Medicamento inexistente");
         }
     }
 
     public void anadirCita(CitaTratamiento c) {
-        citasTratamiento.add(c);
+        if (c == null) {
+            throw new IllegalArgumentException("La cita de tratamiento no puede ser nula");
+        }
+        validarCitaEnPeriodo(c);
+        if (!citasTratamiento.contains(c)) {
+            citasTratamiento.add(c);
+        }
+    }
+
+    private void validarCitasEnPeriodo(Date inicio, Date fin) {
+        for (CitaTratamiento cita : citasTratamiento) {
+            validarCitaEnPeriodo(cita, inicio, fin);
+        }
+    }
+
+    void validarCitaEnPeriodo(CitaTratamiento cita) {
+        validarCitaEnPeriodo(cita, fechaInicio, fechaFin);
+    }
+
+    void eliminarCita(CitaTratamiento cita) {
+        citasTratamiento.remove(cita);
+    }
+
+    private static void validarCitaEnPeriodo(
+            CitaTratamiento cita, Date inicio, Date fin) {
+        if (inicio == null || fin == null) {
+            return;
+        }
+        var fechaCita = ReglasDominio.aFechaLocal(cita.getFechaHora());
+        if (fechaCita.isBefore(ReglasDominio.aFechaLocal(inicio))
+                || fechaCita.isAfter(ReglasDominio.aFechaLocal(fin))) {
+            throw new IllegalArgumentException(
+                    "La cita debe estar dentro del periodo del tratamiento");
+        }
     }
 
     @Override

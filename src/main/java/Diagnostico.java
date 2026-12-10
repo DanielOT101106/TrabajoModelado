@@ -13,14 +13,46 @@ public class Diagnostico {
     private EstadoEnfermedad estado;
     private Date fechaFin;
 
-    Diagnostico(HistorialClinico hc, CitaDiagnostico cd, Patologia p, Tratamiento t, String f, String s, String o, EstadoEnfermedad est) {
+    Diagnostico(
+            HistorialClinico hc,
+            CitaDiagnostico cd,
+            Patologia p,
+            Tratamiento t,
+            String f,
+            String s,
+            String o,
+            EstadoEnfermedad est) {
+        this(hc, cd, p, t, f, s, o, est, null);
+    }
+
+    Diagnostico(
+            HistorialClinico hc,
+            CitaDiagnostico cd,
+            Patologia p,
+            Tratamiento t,
+            String f,
+            String s,
+            String o,
+            EstadoEnfermedad est,
+            Date fechaFin) {
+        if (hc == null || cd == null || p == null || est == null) {
+            throw new IllegalArgumentException(
+                    "El diagnóstico requiere historial, cita, patología y estado");
+        }
         this.historial = hc;
         this.citadDiagnostico = cd;
         this.tratamiento = t;
         this.fecha = Fechas.parsear(f);
+        this.fechaFin = fechaFin;
         this.sintomas = s;
         this.observaciones = o;
         this.estado = est;
+        if (ReglasDominio.aFechaLocal(this.fecha)
+                .isBefore(ReglasDominio.aFechaLocal(cd.getFechaHora()))) {
+            throw new IllegalArgumentException(
+                    "La fecha del diagnóstico no puede ser anterior a la cita");
+        }
+        validarEstadoYFechaFin();
         if (t != null) {
             t.establecerDiagnostico(this);
         }
@@ -38,8 +70,25 @@ public class Diagnostico {
     }
 
     public void cerrar(Date fechaFin) {
+        if (fechaFin == null
+                || ReglasDominio.aFechaLocal(fechaFin)
+                        .isBefore(ReglasDominio.aFechaLocal(fecha))) {
+            throw new IllegalArgumentException(
+                    "La fecha de fin debe ser igual o posterior al inicio del diagnóstico");
+        }
         this.fechaFin = fechaFin;
         this.estado = EstadoEnfermedad.SUPERADA;
+    }
+
+    private void validarEstadoYFechaFin() {
+        boolean superada = estado == EstadoEnfermedad.SUPERADA;
+        if (superada != (fechaFin != null)
+                || (fechaFin != null
+                        && ReglasDominio.aFechaLocal(fechaFin)
+                                .isBefore(ReglasDominio.aFechaLocal(fecha)))) {
+            throw new IllegalArgumentException(
+                    "El estado del diagnóstico no es coherente con su fecha de fin");
+        }
     }
 
     public Date getFechaFin() {
@@ -73,6 +122,10 @@ public class Diagnostico {
     }
 
     void establecerTratamiento(Tratamiento tratamiento) {
+        if (tratamiento != null && this.tratamiento != null && this.tratamiento != tratamiento) {
+            throw new IllegalArgumentException(
+                    "El diagnóstico ya tiene un tratamiento asociado");
+        }
         this.tratamiento = tratamiento;
     }
 

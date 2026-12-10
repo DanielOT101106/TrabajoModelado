@@ -1,3 +1,4 @@
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
@@ -38,20 +39,20 @@ public class HistorialClinico {
                 .filter(d -> d.getEstado() == EstadoEnfermedad.ACTIVA
                         || d.getEstado() == EstadoEnfermedad.CRONICA)
                 .map(Diagnostico::getPatologia)
+                .distinct()
                 .toList();
     }
 
 	public ArrayList<Diagnostico> getDiagnosticos() {
-		return (ArrayList<Diagnostico>) diagnosticos;
+		return new ArrayList<>(diagnosticos);
 	}
 
 	public List<Patologia> getPatologiasPasadas() {
-        Date ahora = new Date();
 		return diagnosticos.stream()
 				.filter(d -> d.getEstado() == EstadoEnfermedad.SUPERADA
-                        && d.getFechaFin() != null
-                        && !d.getFechaFin().after(ahora))
+	                    && d.getFechaFin() != null)
 				.map(Diagnostico::getPatologia)
+                .distinct()
 				.toList();
 	}
 
@@ -60,7 +61,42 @@ public class HistorialClinico {
 	 * @param d
 	 */
     public void registrarDiagnostico(Diagnostico d) {
+        validarDiagnostico(d);
+        if (diagnosticos.stream().anyMatch(actual -> actual == d)) {
+            return;
+        }
         this.diagnosticos.add(d);
+    }
+
+    void validarDiagnostico(Diagnostico d) {
+        if (d == null || d.historial != this) {
+            throw new IllegalArgumentException(
+                    "El diagnóstico debe pertenecer a este historial");
+        }
+        if (d.citadDiagnostico.getPaciente() != null
+                && d.citadDiagnostico.getPaciente() != paciente) {
+            throw new IllegalArgumentException(
+                    "La cita y el historial deben pertenecer al mismo paciente");
+        }
+        if (diagnosticos.stream().anyMatch(actual -> actual == d)) {
+            return;
+        }
+        boolean activa = d.getEstado() == EstadoEnfermedad.ACTIVA
+                || d.getEstado() == EstadoEnfermedad.CRONICA;
+        if (activa && diagnosticos.stream().anyMatch(actual ->
+                (actual.getEstado() == EstadoEnfermedad.ACTIVA
+                        || actual.getEstado() == EstadoEnfermedad.CRONICA)
+                        && actual.getPatologia().equals(d.getPatologia()))) {
+            throw new IllegalArgumentException(
+                    "El historial ya contiene un diagnóstico activo de esa patología");
+        }
+        LocalDate fechaAperturaLocal = ReglasDominio.aFechaLocal(fechaApertura);
+        if (fechaAperturaLocal.isBefore(
+                ReglasDominio.aFechaLocal(paciente.getFechaNacimiento()))
+                || fechaAperturaLocal.isAfter(ReglasDominio.aFechaLocal(d.getFecha()))) {
+            throw new IllegalArgumentException(
+                    "La fecha de apertura debe quedar entre el nacimiento y el diagnóstico");
+        }
     }
 
 

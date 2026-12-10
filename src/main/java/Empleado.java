@@ -2,10 +2,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
+import java.util.Map;
 import java.util.List;
+import java.util.WeakHashMap;
 
 public abstract class Empleado extends Persona {
 
+    private static final Map<Empleado, String> identificadoresRegistrados = new WeakHashMap<>();
     private final Collection<Cita> citas;
     Collection<CitaTratamiento> citasTratamiento;
     private String idEmpleado;
@@ -26,6 +29,11 @@ public abstract class Empleado extends Persona {
             Date fechaNacimiento,
             String telefono) {
         super(dni, nombre, apellidos, fechaNacimiento, telefono);
+        if (idEmpleado == null || idEmpleado.isBlank()) {
+            throw new IllegalArgumentException("El identificador del empleado es obligatorio");
+        }
+        ReglasDominio.validarFechaAlta(fechaAlta, fechaNacimiento);
+        registrarIdentificador(idEmpleado);
         this.citas = new ArrayList<>();
         this.citasTratamiento = new ArrayList<>();
         this.idEmpleado = idEmpleado;
@@ -52,11 +60,36 @@ public abstract class Empleado extends Persona {
         return true;
     }
 
+    void validarDisponibilidadCita(
+            LocalDateTime fechaHora,
+            int duracionMin,
+            Cita citaIgnorada) {
+        var otrasCitas = citas.stream()
+                .filter(cita -> cita != citaIgnorada)
+                .toList();
+        ReglasDominio.validarNoSolapamiento(
+                fechaHora,
+                duracionMin,
+                otrasCitas,
+                "El empleado no está disponible en ese horario");
+    }
+
+    void eliminarCita(Cita cita) {
+        citas.remove(cita);
+        if (cita instanceof CitaTratamiento citaTratamiento) {
+            citasTratamiento.remove(citaTratamiento);
+        }
+    }
+
     void asignarCita(Cita cita) {
         if (cita == null) {
             throw new IllegalArgumentException("La cita no puede ser nula");
         }
-        if (!estaDisponible(cita.getFechaHora(), cita.getDuracionMin())) {
+        if (citas.contains(cita)) {
+            return;
+        }
+        if (cita.getEstado() == EstadoCita.PROGRAMADA
+                && !estaDisponible(cita.getFechaHora(), cita.getDuracionMin())) {
             throw new IllegalStateException("El empleado no está disponible en ese horario");
         }
         citas.add(cita);
@@ -89,6 +122,19 @@ public abstract class Empleado extends Persona {
     }
 
     private void setIdEmpleado(String idEmpleado) {
+        registrarIdentificador(idEmpleado);
         this.idEmpleado = idEmpleado;
+    }
+
+    private void registrarIdentificador(String idEmpleado) {
+        synchronized (identificadoresRegistrados) {
+            if (idEmpleado.equals(identificadoresRegistrados.get(this))) {
+                return;
+            }
+            if (identificadoresRegistrados.containsValue(idEmpleado)) {
+                throw new IllegalArgumentException("Ya existe un empleado con ese identificador");
+            }
+            identificadoresRegistrados.put(this, idEmpleado);
+        }
     }
 }
