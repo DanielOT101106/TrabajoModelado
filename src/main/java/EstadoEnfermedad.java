@@ -1,5 +1,5 @@
 public enum EstadoEnfermedad {
-	ACTIVA,
-	CRONICA,
-	SUPERADA
+    ACTIVA,
+    CRONICA,
+    SUPERADA
 }

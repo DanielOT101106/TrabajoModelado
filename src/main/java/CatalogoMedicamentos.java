@@ -1,50 +1,47 @@
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 
 public class CatalogoMedicamentos implements Iterable<Medicamento> {
 
-	private Collection<Medicamento> medicamentos;
-	private static CatalogoMedicamentos instancia;
+    private Collection<Medicamento> medicamentos;
+    private static CatalogoMedicamentos instancia;
 
-	private CatalogoMedicamentos() {
-		medicamentos = new ArrayList<>();
-	}
+    private CatalogoMedicamentos() {
+        medicamentos = new ArrayList<>();
+    }
 
-	public static CatalogoMedicamentos getInstancia() {
-		if(instancia == null){
-			instancia = new CatalogoMedicamentos();
-		}
-		return instancia;
-	}
+    public static CatalogoMedicamentos getInstancia() {
+        if (instancia == null) {
+            instancia = new CatalogoMedicamentos();
+        }
+        return instancia;
+    }
 
-	@Override
-	public Iterator<Medicamento> iterator() {
-		return medicamentos.iterator();
-	}
+    @Override
+    public Iterator<Medicamento> iterator() {
+        return medicamentos.iterator();
+    }
 
-	public void anadir(Medicamento medicamento) {
-		if (buscar(medicamento.getNombre()) == null) {
-			medicamentos.add(medicamento);
-		} else {
-			throw new RuntimeException("Medicamento ya existe");
-		}
-	}
+    public void anadir(Medicamento medicamento) {
+        if (buscar(medicamento.getNombre()) == null) {
+            medicamentos.add(medicamento);
+        } else {
+            throw new RuntimeException("Medicamento ya existe");
+        }
+    }
 
-	public boolean contiene(Medicamento medicamento) {
-		return medicamentos.contains(medicamento);
-	}
+    public boolean contiene(Medicamento medicamento) {
+        return medicamentos.contains(medicamento);
+    }
 
-	/**
-	 * 
-	 * @param name
-	 */
-	public Medicamento buscar(String name) {
-		for(Medicamento m: this){
-			if(Normalizador.normalizar(m.getNombre()).equals(Normalizador.normalizar(name))){
-				return m;
-			}
-		}
-		return null;
-	}
-
-
+    public Medicamento buscar(String name) {
+        for (Medicamento medicamento : this) {
+            if (Normalizador.normalizar(medicamento.getNombre())
+                    .equals(Normalizador.normalizar(name))) {
+                return medicamento;
+            }
+        }
+        return null;
+    }
 }

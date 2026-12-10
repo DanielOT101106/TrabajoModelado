@@ -3,6 +3,7 @@ public class Administrador extends Doctor {
     private CatalogoPatologias catalogoPatologias = CatalogoPatologias.getInstancia();
     private CatalogoMedicamentos catalogoMedicamentos = CatalogoMedicamentos.getInstancia();
     private GestorSalas gestorSalas = GestorSalas.getInstancia();
+    private GestorEmpleados gestorEmpleados = GestorEmpleados.getInstancia();
 
     public Administrador() {
         super();
@@ -14,6 +15,10 @@ public class Administrador extends Doctor {
 
     public void anadirPatologia(Patologia p) {
         catalogoPatologias.anadir(p);
+    }
+
+    public void anadirEmpleado(Empleado empleado) {
+        gestorEmpleados.anadirEmpleado(empleado);
     }
 
     public void anadirSala(Sala s) {

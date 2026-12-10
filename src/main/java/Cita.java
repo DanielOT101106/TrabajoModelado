@@ -18,7 +18,11 @@ public abstract class Cita {
         this.estado = EstadoCita.PROGRAMADA;
     }
 
-    public Cita(Paciente paciente, Sala sala, LocalDateTime fechaHora, int duracionMin) {
+    public Cita(
+            Paciente paciente,
+            Sala sala,
+            LocalDateTime fechaHora,
+            int duracionMin) {
         this.paciente = paciente;
         this.sala = sala;
         this.fechaHora = fechaHora;
@@ -43,7 +47,15 @@ public abstract class Cita {
     }
 
     public void setPaciente(Paciente paciente) {
+        if (this.paciente == paciente) {
+            registrarPaciente();
+            return;
+        }
+        if (this.paciente != null) {
+            this.paciente.eliminarCita(this);
+        }
         this.paciente = paciente;
+        registrarPaciente();
     }
 
     public Sala getSala() {
@@ -64,5 +76,11 @@ public abstract class Cita {
 
     public EstadoCita getEstado() {
         return estado;
+    }
+
+    protected void registrarPaciente() {
+        if (paciente != null) {
+            paciente.registrarCita(this);
+        }
     }
 }

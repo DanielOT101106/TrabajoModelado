@@ -1,4 +1,3 @@
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.time.Period;
 import java.time.ZoneId;
@@ -12,6 +11,9 @@ public abstract class Persona {
 	private Date fechaNacimiento;
 	private String telefono;
 
+	protected Persona() {
+	}
+
 	public Persona(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono) {
 		this.dni = dni;
 		this.nombre = nombre;
@@ -22,15 +24,13 @@ public abstract class Persona {
 
 	// Atributo derivado: sin variable y sin setter, solo lectura
 	public int getEdad() {
-		if (this.fechaNacimiento != null) {
-			LocalDate nacimiento = fechaNacimiento.toInstant()
-					.atZone(ZoneId.systemDefault())
-					.toLocalDate();
-			return Period.between(nacimiento, LocalDate.now()).getYears();
-		} else {
+		if (fechaNacimiento == null) {
 			return -1;
 		}
-
+		LocalDate nacimiento = fechaNacimiento.toInstant()
+				.atZone(ZoneId.systemDefault())
+				.toLocalDate();
+		return Period.between(nacimiento, LocalDate.now()).getYears();
 	}
 
 	public String getDni() {
@@ -73,20 +73,25 @@ public abstract class Persona {
 		this.telefono = telefono;
 	}
 
-	public void changeData(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono) {
-		if(dni != null) {
+	public void changeData(
+			String dni,
+			String nombre,
+			String apellidos,
+			Date fechaNacimiento,
+			String telefono) {
+		if (dni != null) {
 			this.setDni(dni);
 		}
-		if(nombre != null) {
+		if (nombre != null) {
 			this.setNombre(nombre);
 		}
-		if(apellidos != null) {
+		if (apellidos != null) {
 			this.setApellidos(apellidos);
 		}
-		if(fechaNacimiento != null) {
+		if (fechaNacimiento != null) {
 			this.setFechaNacimiento(fechaNacimiento);
 		}
-		if(telefono != null) {
+		if (telefono != null) {
 			this.setTelefono(telefono);
 		}
 	}

@@ -23,57 +23,151 @@ public class Sala {
     }
 
     public void limpiarCitasFinalizadas() {
-        citas.removeIf(c -> c.getEstado() == EstadoCita.REALIZADA
-                || c.getEstado() == EstadoCita.CANCELADA);
+        citas.removeIf(this::estaFinalizada);
     }
 
-    public LocalDateTime obtenerSiguienteHuecoLibre(LocalDateTime referencia, int duracionMin, Urgencia urgenciaNueva) {
-        LocalDateTime inicioCandidato = referencia;
-
-        // Ordenar por fechaHora actual
+    public LocalDateTime obtenerSiguienteHuecoLibre(
+            LocalDateTime referencia,
+            int duracionMin,
+            Urgencia urgenciaNueva) {
+        HuecoSala hueco = calcularHueco(referencia, duracionMin, urgenciaNueva);
+        reprogramarCitasDesplazadas(
+                hueco.citasDesplazadas,
+                hueco.fechaHora.plusMinutes(duracionMin));
         citas.sort(Comparator.comparing(Cita::getFechaHora));
+        return hueco.fechaHora;
+    }
 
-        for (Cita c : citas) {
-            LocalDateTime inicioExistente = c.getFechaHora();
-            LocalDateTime finExistente = inicioExistente.plusMinutes(c.getDuracionMin());
+    public LocalDateTime calcularSiguienteHuecoLibre(
+            LocalDateTime referencia,
+            int duracionMin,
+            Urgencia urgenciaNueva) {
+        return calcularHueco(referencia, duracionMin, urgenciaNueva).fechaHora;
+    }
 
-            // Si la cita nueva termina antes de que empiece la siguiente, cabe en este hueco
-            if (!inicioCandidato.plusMinutes(duracionMin).isAfter(inicioExistente)) {
-                break;
+    private HuecoSala calcularHueco(
+            LocalDateTime referencia,
+            int duracionMin,
+            Urgencia urgenciaNueva) {
+        LocalDateTime inicioCandidato = referencia;
+        citas.sort(Comparator.comparing(Cita::getFechaHora));
+        List<Cita> citasDesplazadas;
+
+        while (true) {
+            LocalDateTime finCandidato = inicioCandidato.plusMinutes(duracionMin);
+            citasDesplazadas = new ArrayList<>();
+            boolean hayBloqueo = false;
+
+            for (Cita citaExistente : citas) {
+                if (estaFinalizada(citaExistente)) {
+                    continue;
+                }
+
+                LocalDateTime inicioExistente = citaExistente.getFechaHora();
+                LocalDateTime finExistente = inicioExistente.plusMinutes(citaExistente.getDuracionMin());
+                if (!seSolapan(inicioCandidato, finCandidato, inicioExistente, finExistente)) {
+                    continue;
+                }
+
+                if (valorPrioridad(urgenciaNueva) > obtenerPrioridadCita(citaExistente)
+                        && !inicioExistente.isBefore(inicioCandidato)) {
+                    citasDesplazadas.add(citaExistente);
+                } else {
+                    inicioCandidato = finExistente;
+                    hayBloqueo = true;
+                    break;
+                }
             }
 
-            // Si hay solapamiento, comparamos prioridad si es CitaTratamiento
-            int prioNueva = valorPrioridad(urgenciaNueva);
-            int prioExistente = obtenerPrioridadCita(c);
-
-            if (prioNueva > prioExistente && inicioExistente.isAfter(referencia)) {
-                // La nueva cita tiene mayor prioridad (ej. MEDIA sobre BAJA):
-                // desplazamos la existente hacia adelante
-                LocalDateTime nuevoInicioExistente = inicioCandidato.plusMinutes(duracionMin);
-                c.reprogramar(nuevoInicioExistente);
-                inicioCandidato = nuevoInicioExistente.plusMinutes(c.getDuracionMin());
-            } else {
-                // Misma o menor prioridad: esperamos a que termine la existente
-                if (finExistente.isAfter(inicioCandidato)) {
-                    inicioCandidato = finExistente;
-                }
+            if (!hayBloqueo) {
+                break;
             }
         }
 
-        return inicioCandidato;
+        return new HuecoSala(inicioCandidato, citasDesplazadas);
+    }
+
+    private void reprogramarCitasDesplazadas(
+            List<Cita> citasDesplazadas,
+            LocalDateTime primerHueco) {
+        List<Cita> citasOcupadas = new ArrayList<>(citas);
+        citasOcupadas.removeAll(citasDesplazadas);
+        citasDesplazadas.sort(Comparator.comparing(Cita::getFechaHora));
+
+        for (Cita cita : citasDesplazadas) {
+            LocalDateTime nuevoInicio = buscarHuecoLibre(
+                    primerHueco,
+                    cita.getDuracionMin(),
+                    citasOcupadas);
+            cita.reprogramar(nuevoInicio);
+            citasOcupadas.add(cita);
+        }
+    }
+
+    private LocalDateTime buscarHuecoLibre(
+            LocalDateTime referencia,
+            int duracionMin,
+            List<Cita> citasOcupadas) {
+        LocalDateTime candidato = referencia;
+
+        while (true) {
+            LocalDateTime finCandidato = candidato.plusMinutes(duracionMin);
+            LocalDateTime finConflictoMasCercano = null;
+
+            for (Cita cita : citasOcupadas) {
+                if (estaFinalizada(cita)) {
+                    continue;
+                }
+
+                LocalDateTime inicioCita = cita.getFechaHora();
+                LocalDateTime finCita = inicioCita.plusMinutes(cita.getDuracionMin());
+                if (seSolapan(candidato, finCandidato, inicioCita, finCita)
+                        && (finConflictoMasCercano == null
+                        || finCita.isBefore(finConflictoMasCercano))) {
+                    finConflictoMasCercano = finCita;
+                }
+            }
+
+            if (finConflictoMasCercano == null) {
+                return candidato;
+            }
+            candidato = finConflictoMasCercano;
+        }
+    }
+
+    private boolean seSolapan(
+            LocalDateTime inicioPrimero,
+            LocalDateTime finPrimero,
+            LocalDateTime inicioSegundo,
+            LocalDateTime finSegundo) {
+        return inicioPrimero.isBefore(finSegundo) && inicioSegundo.isBefore(finPrimero);
+    }
+
+    private boolean estaFinalizada(Cita cita) {
+        return cita.getEstado() == EstadoCita.REALIZADA
+                || cita.getEstado() == EstadoCita.CANCELADA;
     }
 
     private int obtenerPrioridadCita(Cita c) {
-        if (c instanceof CitaTratamiento ct && ct.getTratamiento() != null
-                && ct.getTratamiento().diagnostico != null
-                && ct.getTratamiento().diagnostico.getPatologia() != null) {
-            return valorPrioridad(ct.getTratamiento().diagnostico.getPatologia().getUrgencia());
+        if (c instanceof CitaDiagnostico citaDiagnostico) {
+            return valorPrioridad(citaDiagnostico.getUrgencia());
+        }
+        if (c instanceof CitaTratamiento citaTratamiento) {
+            Tratamiento tratamiento = citaTratamiento.getTratamiento();
+            if (tratamiento == null
+                    || tratamiento.diagnostico == null
+                    || tratamiento.diagnostico.getPatologia() == null) {
+                return valorPrioridad(Urgencia.BAJA);
+            }
+            return valorPrioridad(tratamiento.diagnostico.getPatologia().getUrgencia());
         }
         return valorPrioridad(Urgencia.BAJA);
     }
 
     private int valorPrioridad(Urgencia u) {
-        if (u == null) return 1;
+        if (u == null) {
+            return 1;
+        }
         return switch (u) {
             case ALTA -> 3;
             case MEDIA -> 2;
@@ -91,5 +185,15 @@ public class Sala {
 
     public List<Cita> getCitas() {
         return citas;
+    }
+
+    private static class HuecoSala {
+        private final LocalDateTime fechaHora;
+        private final List<Cita> citasDesplazadas;
+
+        private HuecoSala(LocalDateTime fechaHora, List<Cita> citasDesplazadas) {
+            this.fechaHora = fechaHora;
+            this.citasDesplazadas = citasDesplazadas;
+        }
     }
 }
