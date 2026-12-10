@@ -89,6 +89,9 @@ attributes
   planta : Integer
 end
 
+class SalaUrgencia < Sala
+end
+
 class HistorialClinico
 attributes
   numeroHistoria : String
@@ -141,8 +144,13 @@ composition PacienteHistorial between
   HistorialClinico[1] role historial
 end
 
-association SalaCita between
+association SalaCita between -- INVARIANTE::  LA CITA NO PUEDE SER URGENTE
   Sala[1] role sala
+  Cita[0..*] role citas
+end
+
+association SalaUrgenteCita between -- INVARIANTE::  LA CITA TIENE QUE SER URGENTE
+  Sala[1] role SalaUrgencia
   Cita[0..*] role citas
 end
 
