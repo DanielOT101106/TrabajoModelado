@@ -1,6 +1,6 @@
 -- ============================================================================
 -- SCRIPT SOIL: SistemaHospitalarioConceptual
--- Escenario completo válido que satisface todas las invariantes OCL
+-- Dos circuitos completos y simétricos conectados al mismo paciente
 -- ============================================================================
 
 reset
@@ -9,30 +9,13 @@ reset
 -- 1. INFRAESTRUCTURA (Salas, Patologías y Medicamentos)
 -- ============================================================================
 
-!new Sala('salaCardio1')
-!salaCardio1.nombre := 'Consulta Cardiología 101'
-!salaCardio1.planta := 1
+!new Sala('salaDerma1')
+!salaDerma1.nombre := 'Consulta Dermatología 101'
+!salaDerma1.planta := 1
 
 !new Sala('salaTrauma2')
 !salaTrauma2.nombre := 'Box Traumatología 204'
 !salaTrauma2.planta := 2
-
-!new Sala('salaTratamientos3')
-!salaTratamientos3.nombre := 'Sala de Curas y Rehabilitación'
-!salaTratamientos3.planta := 3
-
--- Patologías
-!new Patologia('patFracturaRadio')
-!patFracturaRadio.name := 'Fractura distal de radio'
-!patFracturaRadio.descripcion := 'Rotura en el extremo distal del hueso radio tras caída'
-!patFracturaRadio.urgencia := Urgencia::ALTA
-!patFracturaRadio.categoriaGeneral := CategoriaGeneral::HuesoRoto
-
-!new Patologia('patArritmia')
-!patArritmia.name := 'Arritmia sinusal leve'
-!patArritmia.descripcion := 'Alteración benigna del ritmo cardíaco monitorizable'
-!patArritmia.urgencia := Urgencia::MEDIA
-!patArritmia.categoriaGeneral := CategoriaGeneral::Ejemplo
 
 !new Patologia('patMelanoma')
 !patMelanoma.name := 'Melanoma localizado'
@@ -40,24 +23,34 @@ reset
 !patMelanoma.urgencia := Urgencia::ALTA
 !patMelanoma.categoriaGeneral := CategoriaGeneral::Cancer
 
--- Medicamentos
+!new Patologia('patFracturaRadio')
+!patFracturaRadio.name := 'Fractura distal de radio'
+!patFracturaRadio.descripcion := 'Rotura en el extremo distal del hueso radio tras caída'
+!patFracturaRadio.urgencia := Urgencia::ALTA
+!patFracturaRadio.categoriaGeneral := CategoriaGeneral::HuesoRoto
+
+!new Medicamento('medCrema')
+!medCrema.nombre := 'Crema Cicatrizante SPF50'
+!medCrema.requiereReceta := false
+
 !new Medicamento('medIbuprofeno')
 !medIbuprofeno.nombre := 'Ibuprofeno 600mg'
 !medIbuprofeno.requiereReceta := true
 
-!new Medicamento('medBisoprolol')
-!medBisoprolol.nombre := 'Bisoprolol 2.5mg'
-!medBisoprolol.requiereReceta := true
-
-!new Medicamento('medParacetamol')
-!medParacetamol.nombre := 'Paracetamol 1g'
-!medParacetamol.requiereReceta := false
-
 -- ============================================================================
--- 2. PERSONAL DEL HOSPITAL (Doctores, Enfermeros y Administradores)
+-- 2. PERSONAL DEL HOSPITAL (Administrador como Doctor + Traumatóloga)
 -- ============================================================================
 
--- Doctores (DNI válidos + día de fechaAlta > día de fechaNacimiento)
+!new Administrador('adminHospital')
+!adminHospital.dni := '44332211M'
+!adminHospital.nombre := 'Javier'
+!adminHospital.apellidos := 'Torres Vega'
+!adminHospital.fechaNacimiento := '08-02-1985'
+!adminHospital.telefono := 600777888
+!adminHospital.idEmpleado := 'EMP-ADM-01'
+!adminHospital.fechaAlta := '25-06-2015'
+!adminHospital.especialidad := Especialidad::MEDICINA_GENERAL
+
 !new Doctor('docTrauma')
 !docTrauma.dni := '12345678Z'
 !docTrauma.nombre := 'Elena'
@@ -68,42 +61,10 @@ reset
 !docTrauma.fechaAlta := '15-09-2010'
 !docTrauma.especialidad := Especialidad::TRAUMATOLOGO
 
-!new Doctor('docCardio')
-!docCardio.dni := '87654321X'
-!docCardio.nombre := 'Carlos'
-!docCardio.apellidos := 'Navarro Ruiz'
-!docCardio.fechaNacimiento := '05-11-1975'
-!docCardio.telefono := 600333444
-!docCardio.idEmpleado := 'EMP-DOC-02'
-!docCardio.fechaAlta := '20-03-2005'
-!docCardio.especialidad := Especialidad::CARDIOLOGO
-
--- Enfermero
-!new Enfermero('enfRehab')
-!enfRehab.dni := '11223344B'
-!enfRehab.nombre := 'Lucía'
-!enfRehab.apellidos := 'Fernández Soto'
-!enfRehab.fechaNacimiento := '02-07-1992'
-!enfRehab.telefono := 600555666
-!enfRehab.idEmpleado := 'EMP-ENF-01'
-!enfRehab.fechaAlta := '12-01-2018'
-!enfRehab.unidad := 'Rehabilitación y Traumatología'
-
--- Administrador (no atiende citas de tratamiento, cumpliendo invariante)
-!new Administrador('adminHospital')
-!adminHospital.dni := '44332211M'
-!adminHospital.nombre := 'Javier'
-!adminHospital.apellidos := 'Torres Vega'
-!adminHospital.fechaNacimiento := '08-02-1985'
-!adminHospital.telefono := 600777888
-!adminHospital.idEmpleado := 'EMP-ADM-01'
-!adminHospital.fechaAlta := '25-06-2015'
-
 -- ============================================================================
--- 3. PACIENTES E HISTORIALES CLÍNICOS (Composición 1 a 1)
+-- 3. PACIENTE E HISTORIAL CLÍNICO (Eje central)
 -- ============================================================================
 
--- Paciente 1: Tiene una patología ACTIVA (Fractura) y una SUPERADA (Melanoma)
 !new Paciente('pac1')
 !pac1.dni := '55667788Z'
 !pac1.nombre := 'Mateo'
@@ -118,45 +79,46 @@ reset
 !hist1.enfermedadesPasadas := Set{patMelanoma}
 !insert (pac1, hist1) into PacienteHistorial
 
--- Paciente 2: Tiene una patología ACTIVA (Arritmia)
-!new Paciente('pac2')
-!pac2.dni := '99887766P'
-!pac2.nombre := 'Sofía'
-!pac2.apellidos := 'Martínez Gil'
-!pac2.fechaNacimiento := '22-09-1968'
-!pac2.telefono := 622333444
-
-!new HistorialClinico('hist2')
-!hist2.numeroHistoria := 'HC-2026-002'
-!hist2.fechaApertura := '03-03-2025'
-!hist2.enfermedadesActivas := Set{patArritmia}
-!hist2.enfermedadesPasadas := Set{}
-!insert (pac2, hist2) into PacienteHistorial
-
 -- ============================================================================
--- 4. CITAS DE DIAGNÓSTICO Y DIAGNÓSTICOS
+-- 4. ROMBO IZQUIERDO: CIRCUITO MELANOMA (Atendido por adminHospital)
 -- ============================================================================
 
--- Cita Diagnóstico 1 (Pasada - para diagnóstico ya superado de Mateo)
 !new CitaDiagnostico('citaDiag1')
-!citaDiag1.fechaHora := '15-02-2024'
+!citaDiag1.fechaHora := '15-03-2025'
 !citaDiag1.duracionMin := 30
 !citaDiag1.estado := EstadoCita::REALIZADA
 !insert (pac1, citaDiag1) into PacienteCita
-!insert (salaTrauma2, citaDiag1) into SalaCita
-!insert (docTrauma, citaDiag1) into DoctorCitaDiagnostico
+!insert (salaDerma1, citaDiag1) into SalaCita
+!insert (adminHospital, citaDiag1) into DoctorCitaDiagnostico
 
 !new Diagnostico('diag1')
-!diag1.fechaInicio := '15-02-2024'
+!diag1.fechaInicio := '15-03-2025'
+!diag1.fechaFin := '20-06-2025'
 !diag1.sintomas := Sequence{'Lunar asimétrico', 'Cambio de coloración'}
-!diag1.observaciones := 'Extirpación limpia. Revisión anual sin incidencias.'
+!diag1.observaciones := 'Extirpación completa con márgenes limpios. Alta médica.'
 !diag1.estado := EstadoEnfermedad::SUPERADA
-!diag1.fechaFin := '20-06-2024'
 !insert (citaDiag1, diag1) into CitaDiagnosticoDiagnostico
 !insert (hist1, diag1) into HistorialClinicoDiagnostico
 !insert (diag1, patMelanoma) into DiagnosticoPatologia
 
--- Cita Diagnóstico 2 (Reciente - fractura activa de Mateo)
+!new Tratamiento('tratMelanoma')
+!tratMelanoma.fechaInicio := '15-03-2025'
+!tratMelanoma.fechaFin := '20-06-2025'
+!insert (tratMelanoma, medCrema) into TratamientoMedicamento
+
+!new CitaTratamiento('citaTrat1')
+!citaTrat1.fechaHora := '10-04-2025'
+!citaTrat1.duracionMin := 20
+!citaTrat1.estado := EstadoCita::REALIZADA
+!insert (pac1, citaTrat1) into PacienteCita
+!insert (salaDerma1, citaTrat1) into SalaCita
+!insert (adminHospital, citaTrat1) into EmpleadoCitaTratamiento
+!insert (tratMelanoma, citaTrat1) into TratamientoCitaTratamiento
+
+-- ============================================================================
+-- 5. ROMBO DERECHO: CIRCUITO FRACTURA (Atendido por docTrauma)
+-- ============================================================================
+
 !new CitaDiagnostico('citaDiag2')
 !citaDiag2.fechaHora := '10-11-2026'
 !citaDiag2.duracionMin := 45
@@ -174,46 +136,11 @@ reset
 !insert (hist1, diag2) into HistorialClinicoDiagnostico
 !insert (diag2, patFracturaRadio) into DiagnosticoPatologia
 
--- Cita Diagnóstico 3 (Cardiología para Sofía)
-!new CitaDiagnostico('citaDiag3')
-!citaDiag3.fechaHora := '12-11-2026'
-!citaDiag3.duracionMin := 40
-!citaDiag3.estado := EstadoCita::REALIZADA
-!insert (pac2, citaDiag3) into PacienteCita
-!insert (salaCardio1, citaDiag3) into SalaCita
-!insert (docCardio, citaDiag3) into DoctorCitaDiagnostico
-
-!new Diagnostico('diag3')
-!diag3.fechaInicio := '12-11-2026'
-!diag3.sintomas := Sequence{'Palpitaciones ocasionales', 'Fatiga leve'}
-!diag3.observaciones := 'Electrocardiograma estable. Pautado seguimiento y medicación suave.'
-!diag3.estado := EstadoEnfermedad::ACTIVA
-!insert (citaDiag3, diag3) into CitaDiagnosticoDiagnostico
-!insert (hist2, diag3) into HistorialClinicoDiagnostico
-!insert (diag3, patArritmia) into DiagnosticoPatologia
-
--- ============================================================================
--- 5. TRATAMIENTOS, MEDICAMENTOS Y CITAS DE TRATAMIENTO
--- ============================================================================
-
--- Tratamiento 1: Rehabilitación y analgesia para Mateo
 !new Tratamiento('tratFractura')
-!tratFractura.fechaInicio := '11-11-2026'
+!tratFractura.fechaInicio := '10-11-2026'
 !tratFractura.fechaFin := '20-12-2026'
 !insert (tratFractura, medIbuprofeno) into TratamientoMedicamento
-!insert (tratFractura, medParacetamol) into TratamientoMedicamento
 
--- Cita Tratamiento 1.1 (Atendida por Enfermero dentro del rango del tratamiento)
-!new CitaTratamiento('citaTrat1')
-!citaTrat1.fechaHora := '25-11-2026'
-!citaTrat1.duracionMin := 30
-!citaTrat1.estado := EstadoCita::REALIZADA
-!insert (pac1, citaTrat1) into PacienteCita
-!insert (salaTratamientos3, citaTrat1) into SalaCita
-!insert (enfRehab, citaTrat1) into EmpleadoCitaTratamiento
-!insert (tratFractura, citaTrat1) into TratamientoCitaTratamiento
-
--- Cita Tratamiento 1.2 (Programada con el Traumatólogo para retirada de férula)
 !new CitaTratamiento('citaTrat2')
 !citaTrat2.fechaHora := '15-12-2026'
 !citaTrat2.duracionMin := 20
@@ -222,33 +149,6 @@ reset
 !insert (salaTrauma2, citaTrat2) into SalaCita
 !insert (docTrauma, citaTrat2) into EmpleadoCitaTratamiento
 !insert (tratFractura, citaTrat2) into TratamientoCitaTratamiento
-
--- Tratamiento 2: Control cardiológico para Sofía
-!new Tratamiento('tratCardio')
-!tratCardio.fechaInicio := '13-11-2026'
-!tratCardio.fechaFin := '30-12-2026'
-!insert (tratCardio, medBisoprolol) into TratamientoMedicamento
-
--- Cita Tratamiento 2.1 (Revisión con Cardiólogo)
-!new CitaTratamiento('citaTrat3')
-!citaTrat3.fechaHora := '10-12-2026'
-!citaTrat3.duracionMin := 25
-!citaTrat3.estado := EstadoCita::PROGRAMADA
-!insert (pac2, citaTrat3) into PacienteCita
-!insert (salaCardio1, citaTrat3) into SalaCita
-!insert (docCardio, citaTrat3) into EmpleadoCitaTratamiento
-!insert (tratCardio, citaTrat3) into TratamientoCitaTratamiento
-
--- Cita extra CANCELADA en la misma fecha/hora que citaTrat3 para probar
--- que las invariantes de no-solapamiento ignoran correctamente las citas CANCELADAS
-!new CitaTratamiento('citaCanceladaTest')
-!citaCanceladaTest.fechaHora := '10-12-2026'
-!citaCanceladaTest.duracionMin := 25
-!citaCanceladaTest.estado := EstadoCita::CANCELADA
-!insert (pac2, citaCanceladaTest) into PacienteCita
-!insert (salaCardio1, citaCanceladaTest) into SalaCita
-!insert (docCardio, citaCanceladaTest) into EmpleadoCitaTratamiento
-!insert (tratCardio, citaCanceladaTest) into TratamientoCitaTratamiento
 
 -- ============================================================================
 -- 6. VERIFICACIÓN DE INVARIANTES
