@@ -1,0 +1,475 @@
+model SistemaHospitalarioConceptual
+
+enum EstadoCita {
+  PROGRAMADA,
+  REALIZADA,
+  CANCELADA
+}
+
+enum Especialidad {
+  MEDICINA_GENERAL,
+  RADIOLOGO,
+  CARDIOLOGO,
+  TRAUMATOLOGO
+}
+
+enum EstadoEnfermedad {
+  ACTIVA,
+  CRONICA,
+  SUPERADA
+}
+
+enum CategoriaGeneral {
+  HuesoRoto,
+  Cancer,
+  Ejemplo
+}
+
+enum Urgencia {
+  BAJA,
+  MEDIA,
+  ALTA
+}
+
+class Fecha
+attributes
+  dia : Integer
+  mes : Integer
+  anio : Integer
+operations
+  diasAbsolutos() : Integer =
+    let anioAjustado = anio - (if mes <= 2 then 1 else 0 endif) in
+    let era = anioAjustado div 400 in
+    let anioDelCiclo = anioAjustado - era * 400 in
+    let mesAjustado = mes + (if mes > 2 then -3 else 9 endif) in
+    let diaDelAnio = (153 * mesAjustado + 2) div 5 + dia - 1 in
+    let diaDelCiclo = anioDelCiclo * 365 + anioDelCiclo div 4 -
+                      anioDelCiclo div 100 + diaDelAnio in
+      era * 146097 + diaDelCiclo
+  isValid() : Boolean =
+    anio >= 1 and mes >= 1 and mes <= 12 and dia >= 1 and
+    dia <=
+      (if mes = 2 then
+        if anio.mod(400) = 0 or
+           (anio.mod(4) = 0 and anio.mod(100) <> 0)
+        then 29 else 28 endif
+       else
+        if Set{4, 6, 9, 11}->includes(mes) then 30 else 31 endif
+       endif)
+end
+
+class FechaHora
+attributes
+  anio : Integer
+  mes : Integer
+  dia : Integer
+  hora : Integer
+  minuto : Integer
+  segundo : Integer
+  nano : Integer
+operations
+  diasAbsolutos() : Integer =
+    let anioAjustado = anio - (if mes <= 2 then 1 else 0 endif) in
+    let era = anioAjustado div 400 in
+    let anioDelCiclo = anioAjustado - era * 400 in
+    let mesAjustado = mes + (if mes > 2 then -3 else 9 endif) in
+    let diaDelAnio = (153 * mesAjustado + 2) div 5 + dia - 1 in
+    let diaDelCiclo = anioDelCiclo * 365 + anioDelCiclo div 4 -
+                      anioDelCiclo div 100 + diaDelAnio in
+      era * 146097 + diaDelCiclo
+  segundosAbsolutos() : Integer =
+    (self.diasAbsolutos() * 24 + self.hora) * 3600 +
+      self.minuto * 60 + self.segundo
+  empiezaAntesDeFin(fechaFin : FechaHora, duracionMin : Integer) : Boolean =
+    self.segundosAbsolutos() <
+      fechaFin.segundosAbsolutos() + duracionMin * 60 or
+    (self.segundosAbsolutos() =
+      fechaFin.segundosAbsolutos() + duracionMin * 60 and
+      self.nano < fechaFin.nano)
+  isValid() : Boolean =
+    anio >= 1 and mes >= 1 and mes <= 12 and
+    hora >= 0 and hora <= 23 and
+    minuto >= 0 and minuto <= 59 and
+    segundo >= 0 and segundo <= 59 and
+    nano >= 0 and nano < 1000000000 and
+    dia >= 1 and
+    dia <=
+      (if mes = 2 then
+        if anio.mod(400) = 0 or
+           (anio.mod(4) = 0 and anio.mod(100) <> 0)
+        then 29 else 28 endif
+       else
+        if Set{4, 6, 9, 11}->includes(mes) then 30 else 31 endif
+       endif)
+end
+
+abstract class Persona
+attributes
+  dni : String
+  nombre : String
+  apellidos : String
+  telefono : String
+end
+
+class Paciente < Persona
+end
+
+abstract class Empleado < Persona
+attributes
+  idEmpleado : String
+end
+
+class Enfermero < Empleado
+attributes
+  unidad : String
+end
+
+class Doctor < Empleado
+attributes
+  especialidad : Especialidad
+end
+
+class Administrador < Doctor
+end
+
+abstract class Cita
+attributes
+  duracionMin : Integer
+  estado : EstadoCita
+end
+
+class CitaDiagnostico < Cita
+attributes
+  urgencia : Urgencia
+end
+
+class CitaTratamiento < Cita
+attributes
+  numeroPersonalNecesario : Integer
+end
+
+class Sala
+attributes
+  nombre : String
+  planta : Integer
+end
+
+class SalaUrgencias < Sala
+end
+
+class HistorialClinico
+attributes
+  numeroHistoria : String
+  enfermedadesActivas : Set(Patologia)
+  enfermedadesPasadas : Set(Patologia)
+end
+
+class Diagnostico
+attributes
+  sintomas : String
+  observaciones : String
+  estado : EstadoEnfermedad
+end
+
+class Patologia
+attributes
+  name : String
+  descripcion : String
+  especialidad : Especialidad
+  urgencia : Urgencia
+  categoriaGeneral : CategoriaGeneral
+  especialidad : Especialidad
+end
+
+class Tratamiento
+end
+
+class Medicamento
+attributes
+  nombre : String
+  requiereReceta : Boolean
+end
+
+composition PersonaFechaNacimiento between
+  Persona[0..1] role persona
+  Fecha[1] role fechaNacimiento
+end
+
+composition EmpleadoFechaAlta between
+  Empleado[0..1] role empleado
+  Fecha[1] role fechaAlta
+end
+
+composition CitaFechaHora between
+  Cita[0..1] role cita
+  FechaHora[1] role fechaHora
+end
+
+composition HistorialFechaApertura between
+  HistorialClinico[0..1] role historial
+  Fecha[1] role fechaApertura
+end
+
+composition DiagnosticoFechaInicio between
+  Diagnostico[0..1] role diagnosticoInicio
+  Fecha[1] role fechaInicio
+end
+
+composition DiagnosticoFechaFin between
+  Diagnostico[0..1] role diagnosticoFin
+  Fecha[0..1] role fechaFin
+end
+
+composition TratamientoFechaInicio between
+  Tratamiento[0..1] role tratamientoInicio
+  Fecha[1] role fechaInicio
+end
+
+composition TratamientoFechaFin between
+  Tratamiento[0..1] role tratamientoFin
+  Fecha[0..1] role fechaFin
+end
+
+association PacienteCita between
+  Paciente[0..1] role paciente
+  Cita[0..*] role citas
+end
+
+composition PacienteHistorial between
+  Paciente[1] role paciente
+  HistorialClinico[1] role historial
+end
+
+association SalaCita between
+  Sala[0..1] role sala
+  Cita[0..*] role citas
+end
+
+association SalaUrgenteCita between -- INVARIANTE::  LA CITA TIENE QUE SER URGENTE
+  Sala[1] role SalaUrgencia
+  Cita[0..*] role citas
+end
+
+association EmpleadoCitaTratamiento between
+  Empleado[0..*] role empleados
+  CitaTratamiento[0..*] role citasTratamiento
+end
+
+association TratamientoCitaTratamiento between
+  Tratamiento[0..1] role tratamiento
+  CitaTratamiento[0..*] role citasTratamiento
+end
+
+association TratamientoMedicamento between
+  Tratamiento[0..*] role tratamientos
+  Medicamento[0..*] role medicamentos
+end
+
+association DoctorCitaDiagnostico between
+  Doctor[0..1] role doctor
+  CitaDiagnostico[0..*] role citasDiagnostico
+end
+
+association TratamientoDiagnostico between
+  Diagnostico[0..1] role diagnostico
+  Tratamiento[0..1] role tratamiento
+end
+
+association CitaDiagnosticoDiagnostico between
+  CitaDiagnostico[1] role citaDiagnostico
+  Diagnostico[0..*] role diagnosticos
+end
+
+composition HistorialClinicoDiagnostico between
+  HistorialClinico[1] role historial
+  Diagnostico[0..*] role diagnosticos
+end
+
+association DiagnosticoPatologia between
+  Diagnostico[0..*] role diagnosticos
+  Patologia[1] role patologia
+end
+
+constraints
+
+context HistorialClinico
+  inv INV_HIS_01_enfermedadesActivasDef:
+    self.enfermedadesActivas = self.diagnosticos
+      ->select(d | d.estado = EstadoEnfermedad::ACTIVA or d.estado = EstadoEnfermedad::CRONICA)
+      .patologia->asSet()
+
+  inv INV_HIS_02_enfermedadesPasadasDef:
+    self.enfermedadesPasadas = self.diagnosticos
+      ->select(d | d.estado = EstadoEnfermedad::SUPERADA)
+      .patologia->asSet()
+
+  inv INV_HIS_03_sinPatologiaActivaDuplicada:
+    self.diagnosticos
+      ->select(d | d.estado = EstadoEnfermedad::ACTIVA or d.estado = EstadoEnfermedad::CRONICA)
+      ->isUnique(d | d.patologia)
+
+  inv INV_HIS_04_numeroHistoriaUnico:
+    HistorialClinico.allInstances()->isUnique(h | h.numeroHistoria)
+
+context Persona
+  inv INV_PER_01_dniValido:
+    not self.dni.oclIsUndefined() and
+    self.dni.size() = 9 and
+    not self.dni.substring(1, 8).toInteger().oclIsUndefined() and
+    Set{'A','B','C','D','E','F','G','H','I','J','K','L','M',
+        'N','O','P','Q','R','S','T','U','V','W','X','Y','Z'}
+      ->includes(self.dni.substring(9, 9))
+
+  inv INV_PER_02_telefonoPositivo:
+    not self.telefono.oclIsUndefined() and
+    not self.telefono.toInteger().oclIsUndefined() and
+    self.telefono.toInteger() > 0
+
+  inv INV_PER_03_fechaNacimientoValida:
+    self.fechaNacimiento.isValid()
+
+context Empleado
+  inv INV_EMP_01_idEmpleadoUnico:
+    Empleado.allInstances()->isUnique(e | e.idEmpleado)
+
+  inv INV_EMP_02_fechaAltaPosteriorNacimiento:
+    self.fechaAlta.isValid() and
+    self.fechaAlta.diasAbsolutos() > self.fechaNacimiento.diasAbsolutos()
+
+  inv INV_EMP_03_fechaAltaValida:
+    self.fechaAlta.isValid()
+
+context Cita
+  inv INV_CIT_01_duracionPositiva:
+    self.duracionMin > 0
+
+  inv INV_CIT_02_fechaHoraValida:
+    self.fechaHora.isValid()
+
+  inv INV_CIT_03_pacienteSinMismaHoraProgramada:
+    self.paciente.citas->forAll(c |
+      c <> self and c.estado = EstadoCita::PROGRAMADA and
+      self.estado = EstadoCita::PROGRAMADA implies
+        c.fechaHora.empiezaAntesDeFin(self.fechaHora, self.duracionMin) and
+        self.fechaHora.empiezaAntesDeFin(c.fechaHora, c.duracionMin)
+    )
+
+  inv INV_CIT_04_salaSinMismaHoraProgramada:
+    self.sala.citas->forAll(c |
+      c <> self and c.estado = EstadoCita::PROGRAMADA and
+      self.estado = EstadoCita::PROGRAMADA implies
+        c.fechaHora.empiezaAntesDeFin(self.fechaHora, self.duracionMin) and
+        self.fechaHora.empiezaAntesDeFin(c.fechaHora, c.duracionMin)
+    )
+
+context Sala
+  inv INV_SAL_01_plantaPositiva:
+    self.planta > 0
+
+context Patologia
+  inv INV_PAT_01_especialidadDefinida:
+    not self.especialidad.oclIsUndefined()
+
+context Diagnostico
+  inv INV_DIA_01_fechasCoherentes:
+      self.fechaInicio.isValid() and
+      self.fechaInicio.diasAbsolutos() >=
+      self.citaDiagnostico.fechaHora.diasAbsolutos() and
+      (self.fechaFin.oclIsUndefined() or
+        self.fechaFin.isValid() and
+        self.fechaFin.diasAbsolutos() >= self.fechaInicio.diasAbsolutos())
+
+  inv INV_DIA_02_estadoYFechaFinCoherentes:
+    (self.estado = EstadoEnfermedad::SUPERADA implies
+      not self.fechaFin.oclIsUndefined()) and
+    (self.estado <> EstadoEnfermedad::SUPERADA implies
+      self.fechaFin.oclIsUndefined())
+
+  inv INV_DIA_03_citaRealizada:
+    not self.citaDiagnostico.diagnosticos->includes(self) or
+    self.citaDiagnostico.estado = EstadoCita::REALIZADA
+
+context CitaDiagnostico
+  inv INV_CDI_01_doctorNoEsPaciente:
+    self.doctor.oclIsUndefined() or self.paciente.oclIsUndefined() or
+    self.doctor.dni <> self.paciente.dni
+
+context CitaTratamiento
+  inv INV_CTR_01_equipoCompleto:
+    self.numeroPersonalNecesario > 0 and
+    self.empleados->size() = self.numeroPersonalNecesario
+
+  inv INV_CTR_02_personalSanitario:
+    self.empleados->forAll(e |
+      e.oclIsKindOf(Doctor) or e.oclIsKindOf(Enfermero))
+
+  inv INV_CTR_03_empleadoNoEsPaciente:
+    self.paciente.oclIsUndefined() or
+    self.empleados->forAll(e | e.dni <> self.paciente.dni)
+
+  inv INV_CTR_04_citasDentroDelTratamiento:
+    self.tratamiento.oclIsUndefined() or
+    (
+      self.tratamiento.fechaFin.oclIsUndefined() or
+        (
+          self.fechaHora.diasAbsolutos() >=
+            self.tratamiento.fechaInicio.diasAbsolutos() and
+          self.fechaHora.diasAbsolutos() <=
+            self.tratamiento.fechaFin.diasAbsolutos()
+        )
+    )
+
+  inv INV_CTR_05_equipoPorEspecialidad:
+    self.tratamiento.oclIsUndefined() or
+    self.tratamiento.diagnostico.oclIsUndefined() or
+    (
+      let especialidad = self.tratamiento.diagnostico.patologia.especialidad in
+      if especialidad = Especialidad::MEDICINA_GENERAL then
+        self.empleados->forAll(e |
+          e.oclIsKindOf(Doctor) or e.oclIsKindOf(Enfermero))
+      else
+        self.empleados->select(e |
+          e.oclIsKindOf(Doctor) and
+          e.oclAsType(Doctor).especialidad = especialidad)->size() = 1 and
+        self.empleados->forAll(e |
+          e.oclIsKindOf(Enfermero) or
+          (e.oclIsKindOf(Doctor) and
+           e.oclAsType(Doctor).especialidad = especialidad))
+      endif
+    )
+
+context Empleado
+  inv INV_EMP_04_tratamientosSinMismaHora:
+    self.citasTratamiento->forAll(c1, c2 |
+      c1 <> c2 and c1.estado = EstadoCita::PROGRAMADA and
+      c2.estado = EstadoCita::PROGRAMADA implies
+        c1.fechaHora.empiezaAntesDeFin(c2.fechaHora, c2.duracionMin) and
+        c2.fechaHora.empiezaAntesDeFin(c1.fechaHora, c1.duracionMin)
+    )
+
+context Doctor
+  inv INV_DOC_01_citasSinMismaHora:
+    let todasSusCitas : Set(Cita) = self.citasDiagnostico->union(self.citasTratamiento) in
+      todasSusCitas->forAll(c1, c2 |
+        c1 <> c2 and c1.estado = EstadoCita::PROGRAMADA and
+        c2.estado = EstadoCita::PROGRAMADA implies
+          c1.fechaHora.empiezaAntesDeFin(c2.fechaHora, c2.duracionMin) and
+          c2.fechaHora.empiezaAntesDeFin(c1.fechaHora, c1.duracionMin)
+      )
+
+context Tratamiento
+  inv INV_TRA_01_fechasCoherentes:
+    self.fechaInicio.isValid() and
+    (
+      self.fechaFin.oclIsUndefined() or
+      (self.fechaFin.isValid() and
+       self.fechaInicio.diasAbsolutos() < self.fechaFin.diasAbsolutos())
+    )
+
+context HistorialClinico
+  inv INV_HIS_05_aperturaCoherente:
+      self.fechaApertura.isValid() and
+      self.fechaApertura.diasAbsolutos() >= self.paciente.fechaNacimiento.diasAbsolutos() and
+      self.diagnosticos->forAll(d |
+        self.fechaApertura.diasAbsolutos() <= d.fechaInicio.diasAbsolutos()
+      )

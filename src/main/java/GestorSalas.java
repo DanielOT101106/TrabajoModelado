@@ -1,35 +1,41 @@
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
 
 public class GestorSalas {
 
-	Collection<Sala> salas;
+    private static GestorSalas instancia;
+    private Collection<Sala> salas;
 
-	private GestorSalas() {
-		// TODO - implement GestorSalas.GestorSalas
-		throw new UnsupportedOperationException();
-	}
+    private GestorSalas() {
+        this.salas = new ArrayList<>();
+    }
 
-	public static GestorSalas getInstancia() {
-		// TODO - implement GestorSalas.getInstancia
-		throw new UnsupportedOperationException();
-	}
+    public static GestorSalas getInstancia() {
+        if (instancia == null) {
+            instancia = new GestorSalas();
+        }
+        return instancia;
+    }
 
-	/**
-	 * 
-	 * @param nombre
-	 */
-	public Sala buscar(String nombre) {
-		// TODO - implement GestorSalas.buscar
-		throw new UnsupportedOperationException();
-	}
+    public Sala buscar(String nombre) {
+        if (nombre == null) {
+            return null;
+        }
+        for (Sala sala : salas) {
+            if (nombre.equals(sala.getNombre())) {
+                return sala;
+            }
+        }
+        return null;
+    }
 
-	/**
-	 * 
-	 * @param s
-	 */
-	public void anadirSala(Sala s) {
-		// TODO - implement GestorSalas.añadirSala
-		throw new UnsupportedOperationException();
-	}
+    public void anadirSala(Sala sala) {
+        if (sala != null) {
+            salas.add(sala);
+        }
+    }
 
+    public Collection<Sala> getSalas() {
+        return salas;
+    }
 }

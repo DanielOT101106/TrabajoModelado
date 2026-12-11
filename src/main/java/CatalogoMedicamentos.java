@@ -1,35 +1,47 @@
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 
-public class CatalogoMedicamentos {
+public class CatalogoMedicamentos implements Iterable<Medicamento> {
 
-	Collection<Medicamento> medicamentos;
+    private Collection<Medicamento> medicamentos;
+    private static CatalogoMedicamentos instancia;
 
-	private CatalogoMedicamentos() {
-		// TODO - implement CatalogoMedicamentos.CatalogoMedicamentos
-		throw new UnsupportedOperationException();
-	}
+    private CatalogoMedicamentos() {
+        medicamentos = new ArrayList<>();
+    }
 
-	public static CatalogoMedicamentos getInstancia() {
-		// TODO - implement CatalogoMedicamentos.getInstancia
-		throw new UnsupportedOperationException();
-	}
+    public static CatalogoMedicamentos getInstancia() {
+        if (instancia == null) {
+            instancia = new CatalogoMedicamentos();
+        }
+        return instancia;
+    }
 
-	/**
-	 * 
-	 * @param name
-	 */
-	public Medicamento buscar(String name) {
-		// TODO - implement CatalogoMedicamentos.buscar
-		throw new UnsupportedOperationException();
-	}
+    @Override
+    public Iterator<Medicamento> iterator() {
+        return medicamentos.iterator();
+    }
 
-	/**
-	 * 
-	 * @param m
-	 */
-	public void anadirMedicamento(Medicamento m) {
-		// TODO - implement CatalogoMedicamentos.añadirMedicamento
-		throw new UnsupportedOperationException();
-	}
+    public void anadir(Medicamento medicamento) {
+        if (buscar(medicamento.getNombre()) == null) {
+            medicamentos.add(medicamento);
+        } else {
+            throw new RuntimeException("Medicamento ya existe");
+        }
+    }
 
+    public boolean contiene(Medicamento medicamento) {
+        return medicamentos.contains(medicamento);
+    }
+
+    public Medicamento buscar(String name) {
+        for (Medicamento medicamento : this) {
+            if (Normalizador.normalizar(medicamento.getNombre())
+                    .equals(Normalizador.normalizar(name))) {
+                return medicamento;
+            }
+        }
+        return null;
+    }
 }

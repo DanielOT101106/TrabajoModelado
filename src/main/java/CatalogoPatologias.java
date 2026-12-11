@@ -1,35 +1,63 @@
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Iterator;
 
-public class CatalogoPatologias {
+public class CatalogoPatologias implements Iterable<Patologia> {
 
-	Collection<Patologia> patologias;
+    private Collection<Patologia> patologias;
+    private static CatalogoPatologias instancia;
 
-	private CatalogoPatologias() {
-		// TODO - implement CatalogoPatologias.CatalogoPatologias
-		throw new UnsupportedOperationException();
-	}
+    private CatalogoPatologias() {
+        patologias = new ArrayList<>();
+    }
 
-	public static CatalogoPatologias getInstancia() {
-		// TODO - implement CatalogoPatologias.getInstancia
-		throw new UnsupportedOperationException();
-	}
+    private CatalogoPatologias(Collection<Patologia> patologias) {
+        this.patologias = patologias;
+    }
 
-	/**
-	 * 
-	 * @param name
-	 */
-	public Patologia buscar(String name) {
-		// TODO - implement CatalogoPatologias.buscar
-		throw new UnsupportedOperationException();
-	}
+    public static CatalogoPatologias getInstancia() {
+        if (instancia == null) {
+            instancia = new CatalogoPatologias();
+        }
+        return instancia;
+    }
 
-	/**
-	 * 
-	 * @param p
-	 */
-	public void anadirPatologia(Patologia p) {
-		// TODO - implement CatalogoPatologias.añadirPatologia
-		throw new UnsupportedOperationException();
-	}
+    @Override
+    public Iterator<Patologia> iterator() {
+        return patologias.iterator();
+    }
 
+    public void anadir(Patologia patologia) {
+        if (buscar(patologia) == null) {
+            patologias.add(patologia);
+        } else {
+            throw new RuntimeException("Patologia ya existe");
+        }
+    }
+
+    public boolean contiene(Patologia patologia) {
+        return patologias.contains(patologia);
+    }
+
+    public Patologia buscar(String name) {
+        for (Patologia patologia : this) {
+            if (Normalizador.normalizar(name)
+                    .equals(Normalizador.normalizar(patologia.getName()))) {
+                return patologia;
+            }
+        }
+        return null;
+    }
+
+    public Patologia buscar(Patologia s) {
+        if (s == null) {
+            return null;
+        }
+        for (Patologia patologia : this) {
+            if (patologia.equals(s)) {
+                return patologia;
+            }
+        }
+        return null;
+    }
 }

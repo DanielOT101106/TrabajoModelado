@@ -1,0 +1,20 @@
+    En este proyecto desarrollaremos un software de gestión para un hospital, a continuación
+se declaran los requisitos del proyecto.
+
+    Cuando un paciente llegue al hospital se registrarán sus datos personales como DNI o teléfono
+(en caso de que sea su primera visita). Una vez allí se le asignará una cita de diagnóstico con un
+doctor, que le hará un diagnóstico; en éste se registrarán síntomas, observaciones y la patología
+diagnosticada por el doctor. Una vez se le diagnostica dicha patología se le da un tratamiento, éste
+puede ser una receta para un medicamento o un procedimiento médico, en el último caso se le habrá de
+dar una cita para su tratamiento en función de cómo de grave sea su patología.
+
+    Ciertas patologías requieren de la presencia de al menos un doctor con la especialidad petinente
+durante el tratamiento. En caso de que no se requiera una especialidad en concreto, el tratamiento lo
+podrán llevar a cabo enfermeros.
+
+    Se almacenará el historial médico del paciente y se podrá consultar en éste qué enfermedades padece
+actualmente y cuáles ha padecido previamente.
+
+    En el sistema habrá un rol de Administrador que se encargue de añadir entradas a los catálogos de
+patologías y medicamentos; y a los gestores de salas.
+

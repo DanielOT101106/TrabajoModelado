@@ -1,0 +1,248 @@
+-- ============================================================================
+-- SCRIPT SOIL: SistemaHospitalarioConceptual
+-- Dos circuitos completos y simétricos conectados al mismo paciente
+-- ============================================================================
+
+reset
+
+-- ============================================================================
+-- 1. INFRAESTRUCTURA (Salas, Patologías y Medicamentos)
+-- ============================================================================
+
+!new Sala('salaDerma1')
+!salaDerma1.nombre := 'Consulta Dermatología 101'
+!salaDerma1.planta := 1
+
+!new Sala('salaTrauma2')
+!salaTrauma2.nombre := 'Box Traumatología 204'
+!salaTrauma2.planta := 2
+
+!new Patologia('patMelanoma')
+!patMelanoma.name := 'Melanoma localizado'
+!patMelanoma.descripcion := 'Lesión cutánea pigmentada extirpada con éxito'
+!patMelanoma.urgencia := Urgencia::ALTA
+!patMelanoma.categoriaGeneral := CategoriaGeneral::Cancer
+!patMelanoma.especialidad := Especialidad::MEDICINA_GENERAL
+
+!new Patologia('patFracturaRadio')
+!patFracturaRadio.name := 'Fractura distal de radio'
+!patFracturaRadio.descripcion := 'Rotura en el extremo distal del hueso radio tras caída'
+!patFracturaRadio.urgencia := Urgencia::ALTA
+!patFracturaRadio.categoriaGeneral := CategoriaGeneral::HuesoRoto
+!patFracturaRadio.especialidad := Especialidad::TRAUMATOLOGO
+
+!new Medicamento('medCrema')
+!medCrema.nombre := 'Crema Cicatrizante SPF50'
+!medCrema.requiereReceta := false
+
+!new Medicamento('medIbuprofeno')
+!medIbuprofeno.nombre := 'Ibuprofeno 600mg'
+!medIbuprofeno.requiereReceta := true
+
+-- ============================================================================
+-- 2. PERSONAL DEL HOSPITAL (Administrador como Doctor + Traumatóloga)
+-- ============================================================================
+
+!new Administrador('adminHospital')
+!adminHospital.dni := '44332211M'
+!adminHospital.nombre := 'Javier'
+!adminHospital.apellidos := 'Torres Vega'
+!adminHospital.telefono := '600777888'
+!adminHospital.idEmpleado := 'EMP-ADM-01'
+!adminHospital.especialidad := Especialidad::MEDICINA_GENERAL
+!new Fecha('fAdminNacimiento')
+!fAdminNacimiento.dia := 8
+!fAdminNacimiento.mes := 2
+!fAdminNacimiento.anio := 1985
+!insert (adminHospital, fAdminNacimiento) into PersonaFechaNacimiento
+!new Fecha('fAdminAlta')
+!fAdminAlta.dia := 25
+!fAdminAlta.mes := 6
+!fAdminAlta.anio := 2015
+!insert (adminHospital, fAdminAlta) into EmpleadoFechaAlta
+
+!new Doctor('docTrauma')
+!docTrauma.dni := '12345678Z'
+!docTrauma.nombre := 'Elena'
+!docTrauma.apellidos := 'Gómez Morales'
+!docTrauma.telefono := '600111222'
+!docTrauma.idEmpleado := 'EMP-DOC-01'
+!docTrauma.especialidad := Especialidad::TRAUMATOLOGO
+!new Fecha('fTraumaNacimiento')
+!fTraumaNacimiento.dia := 10
+!fTraumaNacimiento.mes := 4
+!fTraumaNacimiento.anio := 1980
+!insert (docTrauma, fTraumaNacimiento) into PersonaFechaNacimiento
+!new Fecha('fTraumaAlta')
+!fTraumaAlta.dia := 15
+!fTraumaAlta.mes := 9
+!fTraumaAlta.anio := 2010
+!insert (docTrauma, fTraumaAlta) into EmpleadoFechaAlta
+
+-- ============================================================================
+-- 3. PACIENTE E HISTORIAL CLÍNICO (Eje central)
+-- ============================================================================
+
+!new Paciente('pac1')
+!pac1.dni := '55667788Z'
+!pac1.nombre := 'Mateo'
+!pac1.apellidos := 'Sánchez López'
+!pac1.telefono := '611222333'
+!new Fecha('fPacienteNacimiento')
+!fPacienteNacimiento.dia := 14
+!fPacienteNacimiento.mes := 5
+!fPacienteNacimiento.anio := 1998
+!insert (pac1, fPacienteNacimiento) into PersonaFechaNacimiento
+
+!new HistorialClinico('hist1')
+!hist1.numeroHistoria := 'HC-2026-001'
+!hist1.enfermedadesActivas := Set{patFracturaRadio}
+!hist1.enfermedadesPasadas := Set{patMelanoma}
+!new Fecha('fAperturaHistorial')
+!fAperturaHistorial.dia := 10
+!fAperturaHistorial.mes := 1
+!fAperturaHistorial.anio := 2024
+!insert (hist1, fAperturaHistorial) into HistorialFechaApertura
+!insert (pac1, hist1) into PacienteHistorial
+
+-- ============================================================================
+-- 4. ROMBO IZQUIERDO: CIRCUITO MELANOMA (Atendido por adminHospital)
+-- ============================================================================
+
+!new CitaDiagnostico('citaDiag1')
+!citaDiag1.duracionMin := 30
+!citaDiag1.estado := EstadoCita::REALIZADA
+!citaDiag1.urgencia := Urgencia::MEDIA
+!new FechaHora('fHCitaDiag1')
+!fHCitaDiag1.anio := 2025
+!fHCitaDiag1.mes := 3
+!fHCitaDiag1.dia := 15
+!fHCitaDiag1.hora := 10
+!fHCitaDiag1.minuto := 0
+!fHCitaDiag1.segundo := 0
+!fHCitaDiag1.nano := 0
+!insert (citaDiag1, fHCitaDiag1) into CitaFechaHora
+!insert (pac1, citaDiag1) into PacienteCita
+!insert (salaDerma1, citaDiag1) into SalaCita
+!insert (adminHospital, citaDiag1) into DoctorCitaDiagnostico
+
+!new Diagnostico('diag1')
+!diag1.sintomas := 'Lunar asimétrico; cambio de coloración'
+!diag1.observaciones := 'Extirpación completa con márgenes limpios. Alta médica.'
+!diag1.estado := EstadoEnfermedad::SUPERADA
+!new Fecha('fDiag1Inicio')
+!fDiag1Inicio.dia := 15
+!fDiag1Inicio.mes := 3
+!fDiag1Inicio.anio := 2025
+!insert (diag1, fDiag1Inicio) into DiagnosticoFechaInicio
+!new Fecha('fDiag1Fin')
+!fDiag1Fin.dia := 20
+!fDiag1Fin.mes := 6
+!fDiag1Fin.anio := 2025
+!insert (diag1, fDiag1Fin) into DiagnosticoFechaFin
+!insert (citaDiag1, diag1) into CitaDiagnosticoDiagnostico
+!insert (hist1, diag1) into HistorialClinicoDiagnostico
+!insert (diag1, patMelanoma) into DiagnosticoPatologia
+
+!new Tratamiento('tratMelanoma')
+!new Fecha('fTratMelanomaInicio')
+!fTratMelanomaInicio.dia := 15
+!fTratMelanomaInicio.mes := 3
+!fTratMelanomaInicio.anio := 2025
+!insert (tratMelanoma, fTratMelanomaInicio) into TratamientoFechaInicio
+!new Fecha('fTratMelanomaFin')
+!fTratMelanomaFin.dia := 20
+!fTratMelanomaFin.mes := 6
+!fTratMelanomaFin.anio := 2025
+!insert (tratMelanoma, fTratMelanomaFin) into TratamientoFechaFin
+!insert (diag1, tratMelanoma) into TratamientoDiagnostico
+!insert (tratMelanoma, medCrema) into TratamientoMedicamento
+
+!new CitaTratamiento('citaTrat1')
+!citaTrat1.duracionMin := 20
+!citaTrat1.estado := EstadoCita::REALIZADA
+!citaTrat1.numeroPersonalNecesario := 1
+!new FechaHora('fHCitaTrat1')
+!fHCitaTrat1.anio := 2025
+!fHCitaTrat1.mes := 4
+!fHCitaTrat1.dia := 10
+!fHCitaTrat1.hora := 10
+!fHCitaTrat1.minuto := 0
+!fHCitaTrat1.segundo := 0
+!fHCitaTrat1.nano := 0
+!insert (citaTrat1, fHCitaTrat1) into CitaFechaHora
+!insert (pac1, citaTrat1) into PacienteCita
+!insert (salaDerma1, citaTrat1) into SalaCita
+!insert (adminHospital, citaTrat1) into EmpleadoCitaTratamiento
+!insert (tratMelanoma, citaTrat1) into TratamientoCitaTratamiento
+
+-- ============================================================================
+-- 5. ROMBO DERECHO: CIRCUITO FRACTURA (Atendido por docTrauma)
+-- ============================================================================
+
+!new CitaDiagnostico('citaDiag2')
+!citaDiag2.duracionMin := 45
+!citaDiag2.estado := EstadoCita::REALIZADA
+!citaDiag2.urgencia := Urgencia::ALTA
+!new FechaHora('fHCitaDiag2')
+!fHCitaDiag2.anio := 2026
+!fHCitaDiag2.mes := 11
+!fHCitaDiag2.dia := 10
+!fHCitaDiag2.hora := 10
+!fHCitaDiag2.minuto := 0
+!fHCitaDiag2.segundo := 0
+!fHCitaDiag2.nano := 0
+!insert (citaDiag2, fHCitaDiag2) into CitaFechaHora
+!insert (pac1, citaDiag2) into PacienteCita
+!insert (salaTrauma2, citaDiag2) into SalaCita
+!insert (docTrauma, citaDiag2) into DoctorCitaDiagnostico
+
+!new Diagnostico('diag2')
+!diag2.sintomas := 'Dolor agudo en muñeca; inflamación; impotencia funcional'
+!diag2.observaciones := 'Confirmado mediante radiografía. Inmovilización con férula.'
+!diag2.estado := EstadoEnfermedad::ACTIVA
+!new Fecha('fDiag2Inicio')
+!fDiag2Inicio.dia := 10
+!fDiag2Inicio.mes := 11
+!fDiag2Inicio.anio := 2026
+!insert (diag2, fDiag2Inicio) into DiagnosticoFechaInicio
+!insert (citaDiag2, diag2) into CitaDiagnosticoDiagnostico
+!insert (hist1, diag2) into HistorialClinicoDiagnostico
+!insert (diag2, patFracturaRadio) into DiagnosticoPatologia
+
+!new Tratamiento('tratFractura')
+!new Fecha('fTratFracturaInicio')
+!fTratFracturaInicio.dia := 10
+!fTratFracturaInicio.mes := 11
+!fTratFracturaInicio.anio := 2026
+!insert (tratFractura, fTratFracturaInicio) into TratamientoFechaInicio
+!new Fecha('fTratFracturaFin')
+!fTratFracturaFin.dia := 20
+!fTratFracturaFin.mes := 12
+!fTratFracturaFin.anio := 2026
+!insert (tratFractura, fTratFracturaFin) into TratamientoFechaFin
+!insert (diag2, tratFractura) into TratamientoDiagnostico
+!insert (tratFractura, medIbuprofeno) into TratamientoMedicamento
+
+!new CitaTratamiento('citaTrat2')
+!citaTrat2.duracionMin := 20
+!citaTrat2.estado := EstadoCita::PROGRAMADA
+!citaTrat2.numeroPersonalNecesario := 1
+!new FechaHora('fHCitaTrat2')
+!fHCitaTrat2.anio := 2026
+!fHCitaTrat2.mes := 12
+!fHCitaTrat2.dia := 15
+!fHCitaTrat2.hora := 10
+!fHCitaTrat2.minuto := 0
+!fHCitaTrat2.segundo := 0
+!fHCitaTrat2.nano := 0
+!insert (citaTrat2, fHCitaTrat2) into CitaFechaHora
+!insert (pac1, citaTrat2) into PacienteCita
+!insert (salaTrauma2, citaTrat2) into SalaCita
+!insert (docTrauma, citaTrat2) into EmpleadoCitaTratamiento
+!insert (tratFractura, citaTrat2) into TratamientoCitaTratamiento
+
+-- ============================================================================
+-- 6. VERIFICACIÓN DE INVARIANTES
+-- ============================================================================
+check
