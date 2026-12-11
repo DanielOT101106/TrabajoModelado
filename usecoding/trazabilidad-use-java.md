@@ -4,8 +4,8 @@ Las invariantes del modelo llevan identificadores estables (`INV_*`). La columna
 
 | Identificador | Regla | Java | Prueba/escenario |
 |---|---|---|---|
-| `Fecha.isValid()` | Fecha gregoriana válida | `Fechas.parsear` usa resolución estricta; `java.util.Date` representa una fecha válida | SOIL usa `Fecha(dia, mes, anio)` |
-| `INV_CIT_02` | Fecha/hora válida | `Cita` exige fecha no nula y año positivo; `LocalDateTime` impide fechas/horas imposibles | Ambos SOIL construyen `FechaHora(anio, mes, dia, hora, minuto, segundo, nano)` |
+| `Fecha.isValid()` | Fecha gregoriana válida | `Fechas.parsear` usa resolución estricta; `java.util.Date` representa una fecha válida | Ambos SOIL crean objetos `Fecha`, asignan sus componentes y los enlazan a su propietario |
+| `INV_CIT_02` | Fecha/hora válida | `Cita` exige fecha no nula y año positivo; `LocalDateTime` impide fechas/horas imposibles | Ambos SOIL crean objetos `FechaHora` con componentes y los enlazan mediante `CitaFechaHora` |
 | `INV_PER_01` | DNI de ocho dígitos y letra mayúscula | `ReglasDominio.validarDni`, llamado por `Persona` | `ContratoInvariantesTest.INV_PER_01...` |
 | `INV_PER_02` | Teléfono numérico positivo | `ReglasDominio.validarTelefono`, llamado por `Persona` | `ContratoInvariantesTest.INV_PER_01...` |
 | `INV_EMP_01` | Identificadores de empleados únicos | `GestorEmpleados.anadirEmpleado` | Regla ejercitada por la aplicación mediante el gestor |
@@ -35,8 +35,10 @@ Las invariantes del modelo llevan identificadores estables (`INV_*`). La columna
 
 ## Correspondencia de representaciones
 
-- `Fecha(dia, mes, anio)` representa los campos de `java.util.Date` usados para fechas civiles. Java analiza/forma esas fechas con `dd/MM/yyyy` mediante `Fechas`.
-- `FechaHora(anio, mes, dia, hora, minuto, segundo, nano)` representa `java.time.LocalDateTime`. `segundosAbsolutos()` y `empiezaAntesDeFin()` expresan en OCL los mismos solapamientos por intervalos que Java calcula con precisión de nanosegundos.
+- Para funcionar con USE 7.0, `Fecha` y `FechaHora` son clases UML ordinarias, no declaraciones `dataType`. `Fecha` tiene los atributos `dia`, `mes`, `anio`; `FechaHora` tiene `anio`, `mes`, `dia`, `hora`, `minuto`, `segundo`, `nano`.
+- Las composiciones enlazan cada valor temporal con su propietario: `PersonaFechaNacimiento`, `EmpleadoFechaAlta`, `CitaFechaHora`, `HistorialFechaApertura`, `DiagnosticoFechaInicio`, `DiagnosticoFechaFin`, `TratamientoFechaInicio` y `TratamientoFechaFin`. Los finales `fechaFin` son opcionales, igual que en el dominio Java.
+- Los escenarios crean cada fecha con `!new Fecha(...)` o `!new FechaHora(...)`, asignan sus componentes y la enlazan con `!insert (...) into <Asociacion>`. Java mantiene sus representaciones originales: `Fecha` corresponde a las fechas civiles de `java.util.Date`, analizadas/formadas como `dd/MM/yyyy` mediante `Fechas`; `FechaHora` corresponde a `java.time.LocalDateTime`.
+- `Fecha.diasAbsolutos()` permite comparar fechas; `FechaHora.segundosAbsolutos()` y `empiezaAntesDeFin()` expresan los mismos solapamientos por intervalos que Java calcula con precisión de nanosegundos.
 - `telefono` es `String` en ambos lados; Java y USE requieren que represente un entero positivo.
 - `enfermedadesActivas` y `enfermedadesPasadas` son valores derivados en Java mediante getters; en USE se definen mediante invariantes sobre los diagnósticos del historial.
 - `CitaDiagnostico.urgencia`, `CitaTratamiento.numeroPersonalNecesario`, `Patologia.especialidad` y las asociaciones de diagnóstico/tratamiento reflejan campos o relaciones Java que faltaban en el modelo anterior.
