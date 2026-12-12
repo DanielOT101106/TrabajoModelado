@@ -47,14 +47,18 @@ public class CitaTratamientoFactory extends CitaFactory {
         if (req != Especialidad.SIN_ESPECIALIDAD) {                  // [RF-06] doctor especialista
             Doctor esp = null;
             for (Empleado e : disponibles)
-                if (e instanceof Doctor && ((Doctor) e).getEspecialidad() == req) { esp = (Doctor) e; break; }
+                if (!esMismoPaciente(e) && e instanceof Doctor && ((Doctor) e).getEspecialidad() == req) { esp = (Doctor) e; break; }
             if (esp == null) return null;
             equipo.add(esp);
         }
         for (Empleado e : disponibles)                               // completar: primero enfermeros...
-            if (equipo.size() < personalMinimo && !equipo.contains(e) && e instanceof Enfermero) equipo.add(e);
+            if (equipo.size() < personalMinimo && !equipo.contains(e) && !esMismoPaciente(e) && e instanceof Enfermero) equipo.add(e);
         for (Empleado e : disponibles)                               // ...después médicos cualesquiera
-            if (equipo.size() < personalMinimo && !equipo.contains(e) && e instanceof Doctor) equipo.add(e);
+            if (equipo.size() < personalMinimo && !equipo.contains(e) && !esMismoPaciente(e) && e instanceof Doctor) equipo.add(e);
         return equipo.size() >= personalMinimo ? equipo : null;
+    }
+
+    private boolean esMismoPaciente(Empleado e) {
+        return e != null && paciente != null && e.getDni() != null && e.getDni().equalsIgnoreCase(paciente.getDni());
     }
 }
