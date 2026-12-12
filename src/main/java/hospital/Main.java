@@ -28,19 +28,17 @@ public class Main {
     static void titulo(String t) { System.out.println("\n=== " + t + " ==="); }
 
     public static void main(String[] args) {
-        Date hoy = new Date();
-
         titulo("[RF-10] El administrador configura el hospital");
         Administrador admin = new Administrador("00000000A", "Marta", "Ruiz", fecha(1975, 3, 12), "600000000",
-                "E-001", hoy, Especialidad.MEDICINA_GENERAL);
+                "E-001", Especialidad.MEDICINA_GENERAL);
         admin.añadirEmpleado(admin);   // el admin también es doctor y puede atender
         admin.crearSala(TipoSala.NORMAL, "Consulta 1", 1);
         admin.crearSala(TipoSala.NORMAL, "Consulta 2", 1);
         admin.crearSala(TipoSala.URGENCIAS, "Urgencias A", 0);
-        admin.añadirEmpleado(new Doctor("11111111B", "Pablo", "Lara", fecha(1980, 5, 2), "611111111", "E-002", hoy, Especialidad.TRAUMATOLOGO));
-        admin.añadirEmpleado(new Doctor("22222222C", "Elena", "Gil", fecha(1983, 8, 9), "622222222", "E-003", hoy, Especialidad.CARDIOLOGO));
-        admin.añadirEmpleado(new Enfermero("33333333D", "Rosa", "Mora", fecha(1990, 1, 20), "633333333", "E-004", hoy));
-        admin.añadirEmpleado(new Enfermero("44444444E", "Luis", "Vega", fecha(1992, 11, 3), "644444444", "E-005", hoy));
+        admin.añadirEmpleado(new Doctor("11111111B", "Pablo", "Lara", fecha(1980, 5, 2), "611111111", "E-002", Especialidad.TRAUMATOLOGO));
+        admin.añadirEmpleado(new Doctor("22222222C", "Elena", "Gil", fecha(1983, 8, 9), "622222222", "E-003", Especialidad.CARDIOLOGO));
+        admin.añadirEmpleado(new Enfermero("33333333D", "Rosa", "Mora", fecha(1990, 1, 20), "633333333", "E-004"));
+        admin.añadirEmpleado(new Enfermero("44444444E", "Luis", "Vega", fecha(1992, 11, 3), "644444444", "E-005"));
         admin.añadirMedicamento(new Medicamento("paracetamol", false));
         admin.añadirMedicamento(new Medicamento("jarabe", false));
         admin.añadirPatologia(new Patologia("Gripe", "Infección vírica", Urgencia.BAJA, CategoriaGeneral.Ejemplo, Especialidad.SIN_ESPECIALIDAD));

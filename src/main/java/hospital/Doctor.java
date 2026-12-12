@@ -13,8 +13,8 @@ public class Doctor extends Empleado {
     private final List<CitaDiagnostico> citasDiagnostico = new ArrayList<>();
 
     public Doctor(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono,
-                  String idEmpleado, Date fechaAlta, Especialidad especialidad) {
-        super(dni, nombre, apellidos, fechaNacimiento, telefono, idEmpleado, fechaAlta);
+                  String idEmpleado, Especialidad especialidad) {
+        super(dni, nombre, apellidos, fechaNacimiento, telefono, idEmpleado);
         this.especialidad = especialidad;
     }
 

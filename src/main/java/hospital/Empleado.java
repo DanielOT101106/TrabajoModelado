@@ -16,10 +16,10 @@ public abstract class Empleado extends Persona {
     private final List<CitaTratamiento> citasTratamiento = new ArrayList<>();
 
     protected Empleado(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono,
-                       String idEmpleado, Date fechaAlta) {
+                       String idEmpleado) {
         super(dni, nombre, apellidos, fechaNacimiento, telefono);
         this.idEmpleado = idEmpleado;
-        this.fechaAlta = fechaAlta;
+        this.fechaAlta = new Date();
     }
 
     /** True si no tiene ninguna cita PROGRAMADA que solape con [currentDate, currentDate+minutes). */
