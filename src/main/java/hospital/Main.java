@@ -68,7 +68,7 @@ public class Main {
         CitaDiagnostico citaAna = (CitaDiagnostico) ana.getCitas().get(0);
         citaAna.marcarCompletado();                                               // Ana.citas[0].marcarCompletado()
         Patologia gripe = CatalogoPatologias.getInstancia().buscar("Gripe");
-        Diagnostico dAna = new Diagnostico("Fiebre y tos", "Reposo e hidratación", gripe, citaAna.getFechaHora());
+        Diagnostico dAna = new Diagnostico("Fiebre y tos", "Reposo e hidratación", gripe, citaAna.getFechaHora(), ana);
         citaAna.registrarDiagnostico(dAna);
         ana.getHistorial().registrarDiagnostico(dAna);                            // historial.registrarDiagnostico(...)
         CatalogoMedicamentos cat = CatalogoMedicamentos.getInstancia();
@@ -81,7 +81,7 @@ public class Main {
         CitaDiagnostico citaBea = (CitaDiagnostico) bea.getCitas().get(0);
         citaBea.marcarCompletado();
         Patologia fractura = CatalogoPatologias.getInstancia().buscar("Fractura de tibia");
-        Diagnostico dBea = new Diagnostico("Dolor intenso en pierna", "Fractura confirmada", fractura, citaBea.getFechaHora());
+        Diagnostico dBea = new Diagnostico("Dolor intenso en pierna", "Fractura confirmada", fractura, citaBea.getFechaHora(), bea);
         citaBea.registrarDiagnostico(dBea);
         bea.getHistorial().registrarDiagnostico(dBea);
         dBea.ejecutarTratamiento(bea, new TratamientoIntervencion(3, fractura));

@@ -3,6 +3,7 @@ package hospital;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Superclase de los trabajadores. [RF-08] Mantiene una cola de citas de tratamiento
@@ -43,4 +44,17 @@ public abstract class Empleado extends Persona {
 
     public String getIdEmpleado() { return idEmpleado; }
     public Date getFechaAlta() { return fechaAlta; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        if (!super.equals(o)) return false;
+        Empleado empleado = (Empleado) o;
+        return Objects.equals(idEmpleado, empleado.idEmpleado);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(super.hashCode(), idEmpleado);
+    }
 }

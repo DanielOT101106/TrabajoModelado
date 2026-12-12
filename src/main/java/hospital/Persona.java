@@ -1,6 +1,7 @@
 package hospital;
 
 import java.util.Date;
+import java.util.Objects;
 
 /** Superclase con los datos personales comunes (dni, nombre, nacimiento, teléfono). */
 public abstract class Persona {
@@ -26,4 +27,16 @@ public abstract class Persona {
 
     @Override
     public String toString() { return nombre + " " + apellidos; }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Persona persona = (Persona) o;
+        return Objects.equals(dni, persona.dni);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(dni);
+    }
 }

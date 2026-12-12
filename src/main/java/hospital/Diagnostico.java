@@ -1,5 +1,7 @@
 package hospital;
 
+import jdk.jshell.Diag;
+
 import java.util.Date;
 
 /**
@@ -14,8 +16,16 @@ public class Diagnostico {
     private Date fechaInicio;
     private final Patologia patologia;
     private CitaDiagnostico citaDiagnostico;
+    private HistorialClinico historialClinico;
 
-    public Diagnostico(String sintomas, String observaciones, Patologia patologia, Date fechaInicio) {
+    public Diagnostico(String sintomas, String observaciones, Patologia patologia, Date fechaInicio, Paciente paciente) {
+        historialClinico = paciente.getHistorial();
+
+        for(Diagnostico diag : historialClinico.getDiagnosticosActivos()){
+            if(diag.patologia == patologia){
+                throw new RuntimeException("El paciente ya tiene esta patología");
+            }
+        }
         this.sintomas = sintomas;
         this.observaciones = observaciones;
         this.patologia = patologia;
