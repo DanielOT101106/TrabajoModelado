@@ -8,8 +8,8 @@ import java.util.Date;
  */
 public class Administrador extends Doctor {
     public Administrador(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono,
-                         String idEmpleado, Date fechaAlta, Especialidad especialidad) {
-        super(dni, nombre, apellidos, fechaNacimiento, telefono, idEmpleado, fechaAlta, especialidad);
+                         String idEmpleado, Especialidad especialidad) {
+        super(dni, nombre, apellidos, fechaNacimiento, telefono, idEmpleado, especialidad);
     }
 
     public void añadirMedicamento(Medicamento m) { CatalogoMedicamentos.getInstancia().añadirMedicamento(m); }
