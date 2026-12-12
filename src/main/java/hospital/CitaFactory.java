@@ -44,6 +44,18 @@ public abstract class CitaFactory {
         return null;
     }
 
+    /** Comprobamos que el paciente esté libre*/
+    protected boolean pacienteLibre(Paciente paciente, Date inicio, int minutos) {
+        long ini = inicio.getTime();
+        long fin = ini + minutos * 60000L;
+        for (Cita c : paciente.getCitas()) {
+            long iniOtra = c.getFechaHora().getTime();
+            long finOtra = iniOtra + c.getDuracionMin() * 60000L;
+            if (ini < finOtra && fin > iniOtra) return false;   // se solapan
+        }
+        return true;
+    }
+
     protected IllegalStateException sinHueco() {
         return new IllegalStateException("No se encontró hueco con sala y personal adecuados");
     }
