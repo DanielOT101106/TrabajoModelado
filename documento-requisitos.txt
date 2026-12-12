@@ -1,20 +1,8 @@
-    En este proyecto desarrollaremos un software de gestión para un hospital, a continuación
-se declaran los requisitos del proyecto.
+Éste es un programa que sirve para gestionar el ingreso de pacientes a un hospital, sus patologías y tratamientos para curarlas. Inicialmente los pacientes entran al hospital, siendo registrados sus datos si es su primera vez, a continuación se les asigna una cita de diagnóstico de 30 minutos en la que un doctor les atenderá para tratar de determinar us patología. Al cabo de una cita de diagnóstico, el doctor crea una entrada de diagnóstico en el historial clínico del paciente, ésta contiene observaciones realizadas durante el diagnóstico y la patología padecida. A partir de un diagnóstico puede iniciarse un tratamiento para su patología, actualmente se contemplan dos tipos de tratamiento distintos: medicación e intervención.
 
-    Cuando un paciente llegue al hospital se registrarán sus datos personales como DNI o teléfono
-(en caso de que sea su primera visita). Una vez allí se le asignará una cita de diagnóstico con un
-doctor, que le hará un diagnóstico; en éste se registrarán síntomas, observaciones y la patología
-diagnosticada por el doctor. Una vez se le diagnostica dicha patología se le da un tratamiento, éste
-puede ser una receta para un medicamento o un procedimiento médico, en el último caso se le habrá de
-dar una cita para su tratamiento en función de cómo de grave sea su patología.
+Para un tratamiento de medicación, se le asigna al paciente una lista de recetas de medicamentos, éstos se guardan en la lista de recetas del paciente.
+En el caso de un tratamiento de intervención, se le pide al paciente para una cita de diagnóstico, en el caso de que la patología que sufra en paciente requiera de una especialidad médica determianda, deberá asistir a la cita al menos un doctor con dicha especialidad; si no se requiere especialidad, la intervención la podrán realizar los enfermeros. A la hora de pedir la cita de tratamiento se especifica un número mínimo de personal que deberá estar presente en esta. En caso de que la patología sea urgente, la cita deberá darse en una sala de urgencias, en otro caso en salas normales.
 
-    Ciertas patologías requieren de la presencia de al menos un doctor con la especialidad petinente
-durante el tratamiento. En caso de que no se requiera una especialidad en concreto, el tratamiento lo
-podrán llevar a cabo enfermeros.
+Las citas de nuestro sistema tienen: una fecha de inicio, una duración en minutos, un estado (pendiente, realizada o cancelada), un paciente al que va dirigida la cita, una lista de personal de hospital que la llevará a cabo y una sala donde esta se realizará. El sistema registra las citas que tiene asignadas cada paciente, sala y empleado; y al momento de crear una nueva cita el sistema determina en función de estas cuándo se realizará, dónde y con qué personal (respetando además los requisitos específicos de cada cita qu e hemos comentado previamente).
 
-    Se almacenará el historial médico del paciente y se podrá consultar en éste qué enfermedades padece
-actualmente y cuáles ha padecido previamente.
-
-    En el sistema habrá un rol de Administrador que se encargue de añadir entradas a los catálogos de
-patologías y medicamentos; y a los gestores de salas.
-
+En el hospital distinguiremos tres roles principales para los empleados: doctores, que dirigen las citas de diagnóstico y pueden contar con una especialidad médica requerida para tratar una patología; enfermeros, que sirven de apoyo o pueden dirigir intervenciones; y un administrador, que es un doctor que cuenta con permisos especiales para añadir información a nuestro sistema: nuevos empleados, salas, medicamentos y patologías.
