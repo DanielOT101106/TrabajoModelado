@@ -24,6 +24,16 @@ public class Doctor extends Empleado {
     public void asignarCita(Cita c) {
         if (c instanceof CitaDiagnostico) citasDiagnostico.add((CitaDiagnostico) c);
         else super.asignarCita(c);
+
+        // doctorSinCitasSolapadas: entre citasDiagnostico ∪ citasTratamiento no hay dos citas distintas
+        // no canceladas con la misma fechaHora
+        List<Cita> todas = getCitas();
+        for (int i = 0; i < todas.size(); i++)
+            for (int j = i + 1; j < todas.size(); j++)
+                assert todas.get(i).getEstado() == EstadoCita.CANCELADA
+                        || todas.get(j).getEstado() == EstadoCita.CANCELADA
+                        || todas.get(i).getFechaHora().getTime() != todas.get(j).getFechaHora().getTime()
+                        : "doctorSinCitasSolapadas: " + this + " tiene dos citas a las " + todas.get(i).getFechaHora();
     }
 
     /** Tratamientos + diagnósticos: la disponibilidad (en Empleado) considera ambas. */

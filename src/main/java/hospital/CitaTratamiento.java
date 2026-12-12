@@ -18,6 +18,18 @@ public class CitaTratamiento extends Cita {
         super(fechaHora, duracionMin, sala, paciente);
         this.personalNecesario = personalNecesario;
         this.empleados = new ArrayList<>(empleados);
+
+        for (Empleado e : this.empleados) {
+            // empleadoNoEsElPropioPaciente: ningún empleado comparte dni con el paciente de la cita
+            assert !e.getDni().equals(getPaciente().getDni())
+                    : "empleadoNoEsElPropioPaciente: " + e + " es el propio paciente";
+
+            // empleadoSinCitasTratamientoSolapadas: el empleado no tiene otro tratamiento no cancelado a la misma fechaHora
+            for (Cita c : e.getCitas())
+                assert c == this || !(c instanceof CitaTratamiento) || c.getEstado() == EstadoCita.CANCELADA
+                        || c.getFechaHora().getTime() != getFechaHora().getTime()
+                        : "empleadoSinCitasTratamientoSolapadas: " + e + " ya tiene un tratamiento a las " + getFechaHora();
+        }
     }
     public int getPersonalNecesario() { return personalNecesario; }
     public List<Empleado> getEmpleados() { return Collections.unmodifiableList(empleados); }

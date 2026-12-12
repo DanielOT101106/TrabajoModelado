@@ -10,7 +10,20 @@ public class HistorialClinico {
 
     HistorialClinico(Paciente paciente) { this.paciente = paciente; }
 
-    public void añadorDiagnosticoAHistorial(Diagnostico d) { diagnosticos.add(d); }
+    public void añadorDiagnosticoAHistorial(Diagnostico d) {
+        diagnosticos.add(d);
+
+        // sinPatologiaActivaDuplicada: no hay dos diagnósticos ACTIVA/CRONICA con la misma Patologia
+        for (int i = 0; i < diagnosticos.size(); i++) {
+            Diagnostico a = diagnosticos.get(i);
+            if (a.getEstado() == EstadoEnfermedad.SUPERADA) continue;
+            for (int j = i + 1; j < diagnosticos.size(); j++) {
+                Diagnostico b = diagnosticos.get(j);
+                assert b.getEstado() == EstadoEnfermedad.SUPERADA || a.getPatologia() != b.getPatologia()
+                        : "sinPatologiaActivaDuplicada: patología activa repetida: " + a.getPatologia();
+            }
+        }
+    }
 
     /** Diagnósticos cuya patología sigue activa (no superada). */
     public List<Diagnostico> getDiagnosticosActivos() {

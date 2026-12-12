@@ -14,6 +14,10 @@ public class CitaDiagnostico extends Cita {
     CitaDiagnostico(Date fechaHora, int duracionMin, Sala sala, Paciente paciente, Doctor doctor) {
         super(fechaHora, duracionMin, sala, paciente);
         this.doctor = doctor;
+
+        // doctorNoEsElPropioPaciente: el doctor no tiene el mismo dni que el paciente de la cita
+        assert !this.doctor.getDni().equals(getPaciente().getDni())
+                : "doctorNoEsElPropioPaciente: " + this.doctor + " es el propio paciente";
     }
 
     /** Vincula un diagnóstico a esta cita (el doctor abre el diagnóstico tras la cita). [RF-03] */
@@ -21,6 +25,10 @@ public class CitaDiagnostico extends Cita {
         diagnosticos.add(d);
         d.setCitaDiagnostico(this);
         this.marcarCompletado();
+
+        // diagnosticosSoloEnCitaRealizada: si la cita tiene diagnósticos, su estado es REALIZADA
+        assert diagnosticos.isEmpty() || getEstado() == EstadoCita.REALIZADA
+                : "diagnosticosSoloEnCitaRealizada: estado " + getEstado();
     }
     public Doctor getDoctor() { return doctor; }
     public List<Diagnostico> getDiagnosticos() { return Collections.unmodifiableList(diagnosticos); }

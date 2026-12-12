@@ -20,6 +20,23 @@ public abstract class Empleado extends Persona {
         super(dni, nombre, apellidos, fechaNacimiento, telefono);
         this.idEmpleado = idEmpleado;
         this.fechaAlta = new Date();
+
+        // fechaAltaPosteriorNacimiento: si ambas están definidas, año*10000+mes*100+día de alta > el de nacimiento
+        java.text.SimpleDateFormat ymd = new java.text.SimpleDateFormat("yyyyMMdd");
+        assert this.fechaAlta == null || getFechaNacimiento() == null
+                || Integer.parseInt(ymd.format(this.fechaAlta)) > Integer.parseInt(ymd.format(getFechaNacimiento()))
+                : "fechaAltaPosteriorNacimiento: alta " + this.fechaAlta + " <= nacimiento " + getFechaNacimiento();
+
+        // formatoFechaAltaValido: dd/MM/yyyy -> longitud 10, '/' en pos. 3 y 6, día 1-31, mes 1-12, año >= 1900
+        assert this.fechaAlta != null : "formatoFechaAltaValido: fechaAlta nula";
+        String fAlta = new java.text.SimpleDateFormat("dd/MM/yyyy").format(this.fechaAlta);
+        assert fAlta.length() == 10 : "formatoFechaAltaValido: longitud != 10";
+        assert fAlta.charAt(2) == '/' && fAlta.charAt(5) == '/' : "formatoFechaAltaValido: separadores incorrectos";
+        assert Integer.parseInt(fAlta.substring(0, 2)) >= 1 && Integer.parseInt(fAlta.substring(0, 2)) <= 31
+                : "formatoFechaAltaValido: día fuera de rango";
+        assert Integer.parseInt(fAlta.substring(3, 5)) >= 1 && Integer.parseInt(fAlta.substring(3, 5)) <= 12
+                : "formatoFechaAltaValido: mes fuera de rango";
+        assert Integer.parseInt(fAlta.substring(6, 10)) >= 1900 : "formatoFechaAltaValido: año < 1900";
     }
 
     /** True si no tiene ninguna cita PROGRAMADA que solape con [currentDate, currentDate+minutes). */

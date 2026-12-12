@@ -24,6 +24,18 @@ public abstract class Persona {
             throw new IllegalArgumentException("Teléfono no válido:" + telefono);
         }
         this.telefono = telefono;
+
+        // dniValido: 9 caracteres, 8 primeros = entero >= 0 y última = letra MAYÚSCULA de control correcta
+        assert dniValido(this.dni) && Character.isUpperCase(this.dni.charAt(8))
+                : "dniValido: " + this.dni;
+
+        // telefonoPositivo: telefono > 0 (estrictamente)
+        assert Integer.parseInt(this.telefono) > 0 : "telefonoPositivo: " + this.telefono;
+
+        // formatoFechaNacimientoValido: dd/MM/yyyy -> longitud 10, '/' en pos. 3 y 6, día 1-31, mes 1-12, año >= 1900
+        assert this.fechaNacimiento != null
+                && formatoFechaNacimientoValido(new java.text.SimpleDateFormat("dd/MM/yyyy").format(this.fechaNacimiento))
+                : "formatoFechaNacimientoValido: " + this.fechaNacimiento;
     }
 
     public String getDni() { return dni; }

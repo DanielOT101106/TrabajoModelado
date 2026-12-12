@@ -14,6 +14,9 @@ public class Sala {
         this.nombre = nombre;
         if(planta < 0) throw new RuntimeException("Planta no puede ser menor que 0");
         this.planta = planta;
+
+        // plantaPositiva: planta >= 0
+        assert this.planta >= 0 : "plantaPositiva: planta " + this.planta + " de la sala " + this.nombre;
     }
 
     public String getNombre() { return nombre; }

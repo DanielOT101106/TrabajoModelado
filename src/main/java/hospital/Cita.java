@@ -20,13 +20,65 @@ public abstract class Cita {
         this.sala = sala;
         this.paciente = paciente;
         this.estado = EstadoCita.PROGRAMADA;
+
+        // duracionPositiva: duracionMin > 0
+        assert this.duracionMin > 0 : "duracionPositiva: " + this.duracionMin;
+
+        // pacienteSinCitasSolapadas: ninguna otra cita NO cancelada del paciente tiene la misma fechaHora
+        for (Cita c : this.paciente.getCitas())
+            assert c == this || c.getEstado() == EstadoCita.CANCELADA
+                    || c.getFechaHora().getTime() != this.fechaHora.getTime()
+                    : "pacienteSinCitasSolapadas: " + this.paciente + " ya tiene otra cita a las " + this.fechaHora;
+
+        // salaSinCitasSolapadas: ninguna otra cita NO cancelada de la sala tiene la misma fechaHora
+        for (Cita c : this.sala.getCitas())
+            assert c == this || c.getEstado() == EstadoCita.CANCELADA
+                    || c.getFechaHora().getTime() != this.fechaHora.getTime()
+                    : "salaSinCitasSolapadas: " + this.sala + " ya tiene otra cita a las " + this.fechaHora;
+
+        // formatoFechaValido: dd/MM/yyyy -> longitud 10, '/' en pos. 3 y 6, día 1-31, mes 1-12, año >= 1900
+        assert this.fechaHora != null : "formatoFechaValido: fechaHora nula";
+        String f = new SimpleDateFormat("dd/MM/yyyy").format(this.fechaHora);
+        assert f.length() == 10 : "formatoFechaValido: longitud != 10";
+        assert f.charAt(2) == '/' && f.charAt(5) == '/' : "formatoFechaValido: separadores incorrectos";
+        assert Integer.parseInt(f.substring(0, 2)) >= 1 && Integer.parseInt(f.substring(0, 2)) <= 31
+                : "formatoFechaValido: día fuera de rango";
+        assert Integer.parseInt(f.substring(3, 5)) >= 1 && Integer.parseInt(f.substring(3, 5)) <= 12
+                : "formatoFechaValido: mes fuera de rango";
+        assert Integer.parseInt(f.substring(6, 10)) >= 1900 : "formatoFechaValido: año < 1900";
     }
 
     /** Anula la cita; desaparecerá de las colas en la siguiente depuración. [RF-08] */
     public void cancelar() { estado = EstadoCita.CANCELADA; }
 
     /** Cambia la fecha/hora y la deja programada. (No revalida disponibilidad.) */
-    public void reprogramar(Date fechaHora) { this.fechaHora = fechaHora; this.estado = EstadoCita.PROGRAMADA; }
+    public void reprogramar(Date fechaHora) {
+        this.fechaHora = fechaHora;
+        this.estado = EstadoCita.PROGRAMADA;
+
+        // pacienteSinCitasSolapadas: ninguna otra cita NO cancelada del paciente tiene la misma fechaHora
+        for (Cita c : this.paciente.getCitas())
+            assert c == this || c.getEstado() == EstadoCita.CANCELADA
+                    || c.getFechaHora().getTime() != this.fechaHora.getTime()
+                    : "pacienteSinCitasSolapadas: " + this.paciente + " ya tiene otra cita a las " + this.fechaHora;
+
+        // salaSinCitasSolapadas: ninguna otra cita NO cancelada de la sala tiene la misma fechaHora
+        for (Cita c : this.sala.getCitas())
+            assert c == this || c.getEstado() == EstadoCita.CANCELADA
+                    || c.getFechaHora().getTime() != this.fechaHora.getTime()
+                    : "salaSinCitasSolapadas: " + this.sala + " ya tiene otra cita a las " + this.fechaHora;
+
+        // formatoFechaValido: dd/MM/yyyy -> longitud 10, '/' en pos. 3 y 6, día 1-31, mes 1-12, año >= 1900
+        assert this.fechaHora != null : "formatoFechaValido: fechaHora nula";
+        String f = new SimpleDateFormat("dd/MM/yyyy").format(this.fechaHora);
+        assert f.length() == 10 : "formatoFechaValido: longitud != 10";
+        assert f.charAt(2) == '/' && f.charAt(5) == '/' : "formatoFechaValido: separadores incorrectos";
+        assert Integer.parseInt(f.substring(0, 2)) >= 1 && Integer.parseInt(f.substring(0, 2)) <= 31
+                : "formatoFechaValido: día fuera de rango";
+        assert Integer.parseInt(f.substring(3, 5)) >= 1 && Integer.parseInt(f.substring(3, 5)) <= 12
+                : "formatoFechaValido: mes fuera de rango";
+        assert Integer.parseInt(f.substring(6, 10)) >= 1900 : "formatoFechaValido: año < 1900";
+    }
 
     /** Marca la cita como realizada; saldrá de las colas en la siguiente depuración. [RF-08] */
     public void marcarCompletado() { estado = EstadoCita.REALIZADA; }
