@@ -13,6 +13,7 @@ public class CitaDiagnosticoFactory extends CitaFactory {
         depurarColas();                                              // [RF-08]
         Date t = inicioBusqueda();
         for (int i = 0; i < HORIZONTE_PASOS; i++, t = siguiente(t)) {
+            if(!pacienteLibre(paciente, t, duracionMin)) continue; // Comprobamos que el paciente esté libre
             Sala sala = buscarSalaLibre(t, duracionMin, false);      // diagnóstico en sala normal
             if (sala == null) continue;
             for (Empleado e : GestorEmpleados.getInstancia().buscarDisponibles(t, duracionMin)) {

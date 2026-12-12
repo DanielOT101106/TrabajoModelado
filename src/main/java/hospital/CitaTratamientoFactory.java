@@ -27,6 +27,7 @@ public class CitaTratamientoFactory extends CitaFactory {
         boolean urgente = patologia.getUrgencia() == Urgencia.ALTA;  // [RF-07]
         Date t = inicioBusqueda();
         for (int i = 0; i < HORIZONTE_PASOS; i++, t = siguiente(t)) {
+            if(!pacienteLibre(paciente, t, duracionMin)) continue; // Comprobamos que el paciente esté libre
             Sala sala = buscarSalaLibre(t, duracionMin, urgente);
             if (sala == null) continue;
             List<Empleado> equipo = seleccionarPersonal(GestorEmpleados.getInstancia().buscarDisponibles(t, duracionMin));
