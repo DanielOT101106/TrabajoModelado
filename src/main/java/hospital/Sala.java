@@ -10,7 +10,11 @@ public class Sala {
     private int planta;
     private final List<Cita> citas = new ArrayList<>();
 
-    public Sala(String nombre, int planta) { this.nombre = nombre; this.planta = planta; }
+    public Sala(String nombre, int planta) {
+        this.nombre = nombre;
+        if(planta < 0) throw new RuntimeException("Planta no puede ser menor que 0");
+        this.planta = planta;
+    }
 
     public String getNombre() { return nombre; }
     public int getPlanta() { return planta; }

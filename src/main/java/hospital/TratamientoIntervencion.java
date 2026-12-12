@@ -16,8 +16,6 @@ public class TratamientoIntervencion implements InterfazTratamiento {
     private final int minimoPersonal;
     private final Patologia patologia;           // puede ser null (constructor del diagrama)
 
-    public TratamientoIntervencion(int minimoPersonal) { this(minimoPersonal, null); }
-
     public TratamientoIntervencion(int minimoPersonal, Patologia patologia) {
         this.minimoPersonal = minimoPersonal;
         this.patologia = patologia;
