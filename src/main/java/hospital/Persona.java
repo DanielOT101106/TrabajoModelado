@@ -1,6 +1,8 @@
 package hospital;
 
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 /** Superclase con los datos personales comunes (dni, nombre, nacimiento, teléfono). */
@@ -11,12 +13,17 @@ public abstract class Persona {
     private Date fechaNacimiento;
     private String telefono;
     private static final String LETRAS_DNI = "TRWAGMYFPDXBNJZSQVHLCKE";
+    private static List<String> DNI_usados = new ArrayList<>();
 
     protected Persona(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono) {
         if (!dniValido(dni)) {
             throw new IllegalArgumentException("DNI no válido: " + dni);
         }
+        if(DNI_usados.contains(dni.toUpperCase())) {
+            throw new IllegalArgumentException("DNI existente: " + dni);
+        }
         this.dni = dni.toUpperCase();
+        DNI_usados.add(dni.toUpperCase());
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.fechaNacimiento = fechaNacimiento;
