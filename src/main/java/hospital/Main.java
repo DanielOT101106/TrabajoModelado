@@ -29,16 +29,16 @@ public class Main {
 
     public static void main(String[] args) {
         titulo("[RF-10] El administrador configura el hospital");
-        Administrador admin = new Administrador("00000000A", "Marta", "Ruiz", fecha(1975, 3, 12), "600000000",
+        Administrador admin = new Administrador("12345678Z", "Marta", "Ruiz", fecha(1975, 3, 12), "600000000",
                 "E-001", Especialidad.MEDICINA_GENERAL);
         admin.añadirEmpleado(admin);   // el admin también es doctor y puede atender
         admin.crearSala(TipoSala.NORMAL, "Consulta 1", 1);
         admin.crearSala(TipoSala.NORMAL, "Consulta 2", 1);
         admin.crearSala(TipoSala.URGENCIAS, "Urgencias A", 0);
-        admin.añadirEmpleado(new Doctor("11111111B", "Pablo", "Lara", fecha(1980, 5, 2), "611111111", "E-002", Especialidad.TRAUMATOLOGO));
-        admin.añadirEmpleado(new Doctor("22222222C", "Elena", "Gil", fecha(1983, 8, 9), "622222222", "E-003", Especialidad.CARDIOLOGO));
-        admin.añadirEmpleado(new Enfermero("33333333D", "Rosa", "Mora", fecha(1990, 1, 20), "633333333", "E-004"));
-        admin.añadirEmpleado(new Enfermero("44444444E", "Luis", "Vega", fecha(1992, 11, 3), "644444444", "E-005"));
+        admin.añadirEmpleado(new Doctor("23456789D", "Pablo", "Lara", fecha(1980, 5, 2), "611111111", "E-002", Especialidad.TRAUMATOLOGO));
+        admin.añadirEmpleado(new Doctor("34567891H", "Elena", "Gil", fecha(1983, 8, 9), "622222222", "E-003", Especialidad.CARDIOLOGO));
+        admin.añadirEmpleado(new Enfermero("45678912S", "Rosa", "Mora", fecha(1990, 1, 20), "633333333", "E-004"));
+        admin.añadirEmpleado(new Enfermero("56789123F", "Luis", "Vega", fecha(1992, 11, 3), "644444444", "E-005"));
         admin.añadirMedicamento(new Medicamento("paracetamol", false));
         admin.añadirMedicamento(new Medicamento("jarabe", false));
         admin.añadirPatologia(new Patologia("Gripe", "Infección vírica", Urgencia.BAJA, CategoriaGeneral.Ejemplo, Especialidad.SIN_ESPECIALIDAD));
@@ -46,9 +46,9 @@ public class Main {
         System.out.println("Salas, empleados, medicamentos y patologías añadidos.");
 
         titulo("[RF-01][RF-02][RF-08][RF-09] Tres pacientes piden cita de diagnóstico a la vez");
-        Paciente ana = new Paciente("55555555F", "Ana", "Pérez", fecha(1995, 4, 4), "655555555");   // RF-01
-        Paciente bea = new Paciente("66666666G", "Bea", "Sanz", fecha(1988, 6, 6), "666666666");
-        Paciente carlos = new Paciente("77777777H", "Carlos", "Ortiz", fecha(1970, 9, 9), "677777777");
+        Paciente ana = new Paciente("67891234H", "Ana", "Pérez", fecha(1995, 4, 4), "655555555");   // RF-01
+        Paciente bea = new Paciente("78912345N", "Bea", "Sanz", fecha(1988, 6, 6), "666666666");
+        Paciente carlos = new Paciente("89123456C", "Carlos", "Ortiz", fecha(1970, 9, 9), "677777777");
         ana.asignarCitaDiagnostico();
         bea.asignarCitaDiagnostico();
         carlos.asignarCitaDiagnostico();   // 2 salas normales → a Carlos le toca el hueco siguiente
@@ -58,7 +58,7 @@ public class Main {
 
         titulo("Carlos cancela y se libera su hueco (se depura al crear otra cita) [RF-08]");
         carlos.getCitas().get(0).cancelar();
-        Paciente dani = new Paciente("88888888J", "Dani", "Cano", fecha(2000, 2, 2), "688888888");
+        Paciente dani = new Paciente("90123456A", "Dani", "Cano", fecha(2000, 2, 2), "688888888");
         dani.asignarCitaDiagnostico();
         System.out.println(dani.getCitas().get(0));
 
