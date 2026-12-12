@@ -29,9 +29,9 @@ Las invariantes del modelo llevan identificadores estables (`INV_*`). La columna
 | `INV_CTR_05` | Equipo compatible con la especialidad de la patología | `CitaFactory.seleccionarEquipo`, `CitaTratamiento.asignarEmpleado` | Equipo de tratamiento del escenario válido |
 | `INV_TRA_01` | Inicio anterior al fin del tratamiento | `ReglasDominio.validarFechasTratamiento`, `Tratamiento.setFechas` | `ContratoInvariantesTest.INV_TRA_01...` |
 | `INV_HIS_01` / `INV_HIS_02` | Patologías activas/pasadas derivadas del historial | `HistorialClinico.getPatologiasActivas` / `getPatologiasPasadas` | El SOIL válido las satisface; el escenario inválido deja conjuntos vacíos |
-| `INV_HIS_03` | Sin patología activa duplicada | `HistorialClinico.registrarDiagnostico` | Registro de diagnóstico |
+| `INV_HIS_03` | Sin patología activa duplicada | `HistorialClinico.añadorDiagnosticoAHistorial` | Registro de diagnóstico |
 | `INV_HIS_04` | Número de historial único | `HistorialClinico.generarNumero` | Generación del historial |
-| `INV_HIS_05` | Apertura entre nacimiento y primer diagnóstico | `HistorialClinico.registrarDiagnostico` | Fechas del escenario válido |
+| `INV_HIS_05` | Apertura entre nacimiento y primer diagnóstico | `HistorialClinico.añadorDiagnosticoAHistorial` | Fechas del escenario válido |
 
 ## Correspondencia de representaciones
 
