@@ -68,7 +68,7 @@ public class Main {
         Patologia gripe = CatalogoPatologias.getInstancia().buscar("Gripe");
         Diagnostico dAna = new Diagnostico("Fiebre y tos", "Reposo e hidratación", gripe, citaAna.getFechaHora(), ana);
         citaAna.registrarDiagnostico(dAna);
-        ana.getHistorial().registrarDiagnostico(dAna);                            // historial.registrarDiagnostico(...)
+        ana.getHistorial().añadorDiagnosticoAHistorial(dAna);                            // historial.registrarDiagnostico(...)
         CatalogoMedicamentos cat = CatalogoMedicamentos.getInstancia();
         ana.getHistorial().get(0).ejecutarTratamiento(ana,
                 new TratamientoMedicacion(Arrays.asList(cat.buscar("paracetamol"), cat.buscar("jarabe"))));
@@ -81,7 +81,7 @@ public class Main {
         Patologia fractura = CatalogoPatologias.getInstancia().buscar("Fractura de tibia");
         Diagnostico dBea = new Diagnostico("Dolor intenso en pierna", "Fractura confirmada", fractura, citaBea.getFechaHora(), bea);
         citaBea.registrarDiagnostico(dBea);
-        bea.getHistorial().registrarDiagnostico(dBea);
+        bea.getHistorial().añadorDiagnosticoAHistorial(dBea);
         dBea.ejecutarTratamiento(bea, new TratamientoIntervencion(3, fractura));
         System.out.println(bea.getCitas().get(bea.getCitas().size() - 1));
 

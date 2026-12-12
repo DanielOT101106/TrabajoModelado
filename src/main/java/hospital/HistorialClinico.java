@@ -10,7 +10,7 @@ public class HistorialClinico {
 
     HistorialClinico(Paciente paciente) { this.paciente = paciente; }
 
-    public void registrarDiagnostico(Diagnostico d) { diagnosticos.add(d); }
+    public void añadorDiagnosticoAHistorial(Diagnostico d) { diagnosticos.add(d); }
 
     /** Diagnósticos cuya patología sigue activa (no superada). */
     public List<Diagnostico> getDiagnosticosActivos() {
