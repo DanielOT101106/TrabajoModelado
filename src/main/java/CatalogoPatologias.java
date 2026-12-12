@@ -1,63 +1,23 @@
+package hospital;
+
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
+import java.util.List;
 
-public class CatalogoPatologias implements Iterable<Patologia> {
-
-    private Collection<Patologia> patologias;
+/** [RF-11] SINGLETON: catálogo de patologías (las añade el administrador). */
+public class CatalogoPatologias {
     private static CatalogoPatologias instancia;
+    private final List<Patologia> patologias = new ArrayList<>();
 
-    private CatalogoPatologias() {
-        patologias = new ArrayList<>();
-    }
-
-    private CatalogoPatologias(Collection<Patologia> patologias) {
-        this.patologias = patologias;
-    }
+    private CatalogoPatologias() { }
 
     public static CatalogoPatologias getInstancia() {
-        if (instancia == null) {
-            instancia = new CatalogoPatologias();
-        }
+        if (instancia == null) instancia = new CatalogoPatologias();
         return instancia;
     }
-
-    @Override
-    public Iterator<Patologia> iterator() {
-        return patologias.iterator();
-    }
-
-    public void anadir(Patologia patologia) {
-        if (buscar(patologia) == null) {
-            patologias.add(patologia);
-        } else {
-            throw new RuntimeException("Patologia ya existe");
-        }
-    }
-
-    public boolean contiene(Patologia patologia) {
-        return patologias.contains(patologia);
-    }
-
     public Patologia buscar(String name) {
-        for (Patologia patologia : this) {
-            if (Normalizador.normalizar(name)
-                    .equals(Normalizador.normalizar(patologia.getName()))) {
-                return patologia;
-            }
-        }
+        for (Patologia p : patologias) if (p.getName().equalsIgnoreCase(name)) return p;
         return null;
     }
-
-    public Patologia buscar(Patologia s) {
-        if (s == null) {
-            return null;
-        }
-        for (Patologia patologia : this) {
-            if (patologia.equals(s)) {
-                return patologia;
-            }
-        }
-        return null;
-    }
+    public void añadirPatologia(Patologia p) { if (!contiene(p)) patologias.add(p); }
+    public boolean contiene(Patologia p) { return patologias.contains(p); }
 }

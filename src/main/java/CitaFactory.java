@@ -1,258 +1,50 @@
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+package hospital;
 
-public class CitaFactory {
+import java.util.Calendar;
+import java.util.Date;
 
-    public static CitaDiagnostico crearCitaDiagnostico(
-            Paciente paciente,
-            int duracionMin,
-            Doctor doctor,
-            Urgencia urgenciaEstimada) {
-        validarDuracion(duracionMin);
-        Urgencia urgencia = urgenciaEstimada != null ? urgenciaEstimada : Urgencia.BAJA;
-        AsignacionHueco hueco = buscarMejorHueco(paciente, duracionMin, urgencia);
-        Doctor doctorAsignado = doctor != null
-                ? doctor
-                : buscarDoctorDisponible(hueco.fechaHora, duracionMin);
-        if (doctorAsignado == null || !doctorAsignado.estaDisponible(hueco.fechaHora, duracionMin)) {
-            throw new IllegalStateException("No hay doctores disponibles para el diagnóstico");
-        }
-        reservarHueco(hueco, duracionMin, urgencia);
+/**
+ * [RF-09][RF-11] FACTORY METHOD. Cada subclase crea un tipo de cita ejecutando un
+ * algoritmo que: (1) depura las colas de salas y empleados, (2) busca el primer hueco
+ * en que haya sala adecuada y personal adecuado, (3) crea la cita y la encola.
+ * Esta clase aporta los pasos comunes.
+ */
+public abstract class CitaFactory {
+    /** Granularidad de huecos y horizonte máximo de búsqueda. */
+    protected static final int PASO_MIN = 30;
+    protected static final int HORIZONTE_PASOS = 48 * 60;   // 60 días en pasos de 30 min
 
-        CitaDiagnostico cita = new CitaDiagnostico(
-                paciente, hueco.sala, hueco.fechaHora, duracionMin, doctorAsignado, urgencia);
-        doctorAsignado.asignarCita(cita);
-        registrarCitaEnSalaYPaciente(cita, paciente, hueco.sala);
-        return cita;
+    public abstract Cita crearCita(int duracionMin);
+
+    /** [RF-08] Elimina de todas las colas las citas realizadas o canceladas. */
+    protected void depurarColas() {
+        for (Sala s : GestorSalas.getInstancia().getSalas()) s.depurarCitas();
+        for (Empleado e : GestorEmpleados.getInstancia().getEmpleados()) e.depurarCitas();
     }
 
-    public static CitaDiagnostico crearCitaDiagnostico(
-            Paciente paciente,
-            int duracionMin,
-            Urgencia urgenciaEstimada) {
-        return crearCitaDiagnostico(paciente, duracionMin, null, urgenciaEstimada);
+    /** Próxima media hora a partir de ahora. */
+    protected Date inicioBusqueda() {
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.SECOND, 0);
+        c.set(Calendar.MILLISECOND, 0);
+        c.add(Calendar.MINUTE, PASO_MIN - (c.get(Calendar.MINUTE) % PASO_MIN));
+        return c.getTime();
     }
 
-    public static CitaTratamiento crearCitaTratamiento(
-            Paciente paciente,
-            int duracionMin,
-            Tratamiento tratamiento,
-            Collection<Empleado> empleados) {
-        int numeroPersonalNecesario = empleados != null && !empleados.isEmpty()
-                ? empleados.size()
-                : 1;
-        return crearCitaTratamiento(
-                paciente, duracionMin, tratamiento, numeroPersonalNecesario, empleados);
+    protected Date siguiente(Date d) { return new Date(d.getTime() + PASO_MIN * 60000L); }
+
+    /**
+     * Primera sala libre del tipo pedido. [RF-07] urgencias=true → solo SalaUrgencias;
+     * urgencias=false → solo salas normales.
+     */
+    protected Sala buscarSalaLibre(Date inicio, int minutos, boolean urgencias) {
+        for (Sala s : GestorSalas.getInstancia().getSalas()) {
+            if ((s instanceof SalaUrgencias) == urgencias && s.estaLibre(inicio, minutos)) return s;
+        }
+        return null;
     }
 
-    public static CitaTratamiento crearCitaTratamiento(
-            Paciente paciente,
-            int duracionMin,
-            Tratamiento tratamiento,
-            int numeroPersonalNecesario) {
-        return crearCitaTratamiento(
-                paciente, duracionMin, tratamiento, numeroPersonalNecesario, null);
-    }
-
-    private static CitaTratamiento crearCitaTratamiento(
-            Paciente paciente,
-            int duracionMin,
-            Tratamiento tratamiento,
-            int numeroPersonalNecesario,
-            Collection<Empleado> candidatos) {
-        validarDuracion(duracionMin);
-        if (numeroPersonalNecesario < 1) {
-            throw new IllegalArgumentException("La cita debe requerir al menos un profesional");
-        }
-        Patologia patologia = obtenerPatologia(tratamiento);
-        Urgencia urgencia = patologia.getUrgencia() != null
-                ? patologia.getUrgencia()
-                : Urgencia.BAJA;
-        AsignacionHueco hueco = buscarMejorHueco(paciente, duracionMin, urgencia);
-        List<Empleado> equipo = seleccionarEquipo(
-                patologia,
-                numeroPersonalNecesario,
-                candidatos,
-                hueco.fechaHora,
-                duracionMin);
-        reservarHueco(hueco, duracionMin, urgencia);
-
-        CitaTratamiento cita = new CitaTratamiento(
-                paciente,
-                hueco.sala,
-                hueco.fechaHora,
-                duracionMin,
-                tratamiento,
-                numeroPersonalNecesario);
-        for (Empleado empleado : equipo) {
-            cita.asignarEmpleado(empleado);
-        }
-        registrarCitaEnSalaYPaciente(cita, paciente, hueco.sala);
-        tratamiento.anadirCita(cita);
-        return cita;
-    }
-
-    private static List<Empleado> seleccionarEquipo(
-            Patologia patologia,
-            int numeroPersonalNecesario,
-            Collection<Empleado> candidatos,
-            LocalDateTime fechaHora,
-            int duracionMin) {
-        List<Empleado> disponibles;
-        if (candidatos == null) {
-            disponibles = GestorEmpleados.getInstancia()
-                    .buscarDisponibles(fechaHora, duracionMin);
-        } else {
-            disponibles = candidatos.stream()
-                    .filter(empleado -> empleado != null
-                            && empleado.estaDisponible(fechaHora, duracionMin))
-                    .toList();
-        }
-        List<Empleado> equipo = new ArrayList<>();
-
-        if (patologia.getEspecialidad() == Especialidad.MEDICINA_GENERAL) {
-            for (Empleado empleado : disponibles) {
-                if (empleado instanceof Doctor || empleado instanceof Enfermero) {
-                    equipo.add(empleado);
-                    if (equipo.size() == numeroPersonalNecesario) {
-                        return equipo;
-                    }
-                }
-            }
-            throw new IllegalStateException(
-                    "No hay suficiente personal disponible para el tratamiento general");
-        }
-
-        Doctor doctorEspecialista = disponibles.stream()
-                .filter(Doctor.class::isInstance)
-                .map(Doctor.class::cast)
-                .filter(doctor -> doctor.getEspecialidad() == patologia.getEspecialidad())
-                .findFirst()
-                .orElseThrow(() -> new IllegalStateException(
-                        "No hay un doctor disponible de la especialidad "
-                                + patologia.getEspecialidad()));
-        equipo.add(doctorEspecialista);
-
-        for (Empleado empleado : disponibles) {
-            if (empleado instanceof Enfermero && equipo.size() < numeroPersonalNecesario) {
-                equipo.add(empleado);
-            }
-        }
-        if (equipo.size() < numeroPersonalNecesario) {
-            throw new IllegalStateException(
-                    "No hay suficientes enfermeros disponibles para completar el equipo");
-        }
-        return equipo;
-    }
-
-    private static Patologia obtenerPatologia(Tratamiento tratamiento) {
-        if (tratamiento == null
-                || tratamiento.diagnostico == null
-                || tratamiento.diagnostico.getPatologia() == null) {
-            throw new IllegalArgumentException(
-                    "El tratamiento debe estar asociado a un diagnóstico con patología");
-        }
-        return tratamiento.diagnostico.getPatologia();
-    }
-
-    private static Doctor buscarDoctorDisponible(LocalDateTime fechaHora, int duracionMin) {
-        return GestorEmpleados.getInstancia()
-                .buscarDoctoresDisponibles(fechaHora, duracionMin)
-                .stream()
-                .findFirst()
-                .orElse(null);
-    }
-
-    private static void registrarCitaEnSalaYPaciente(
-            Cita cita,
-            Paciente paciente,
-            Sala sala) {
-        if (paciente != null) {
-            paciente.registrarCita(cita);
-        }
-        sala.agregarCitaACola(cita);
-    }
-
-    private static void validarDuracion(int duracionMin) {
-        if (duracionMin <= 0) {
-            throw new IllegalArgumentException("La duración debe ser mayor que cero");
-        }
-    }
-
-    private static void reservarHueco(
-            AsignacionHueco hueco,
-            int duracionMin,
-            Urgencia urgencia) {
-        LocalDateTime fechaReservada = hueco.sala.obtenerSiguienteHuecoLibre(
-                hueco.referencia, duracionMin, urgencia);
-        if (!fechaReservada.equals(hueco.fechaHora)) {
-            throw new IllegalStateException(
-                    "La disponibilidad de la sala cambió durante la asignación");
-        }
-    }
-
-    private static AsignacionHueco buscarMejorHueco(
-            Paciente paciente,
-            int duracionMin,
-            Urgencia urgencia) {
-        Collection<Sala> todasLasSalas = GestorSalas.getInstancia().getSalas();
-        List<Sala> salasCandidatas = new ArrayList<>();
-        boolean requiereUrgencias = urgencia == Urgencia.ALTA;
-        LocalDateTime referencia = LocalDateTime.now();
-
-        for (Sala sala : todasLasSalas) {
-            sala.limpiarCitasFinalizadas();
-            if (requiereUrgencias && sala instanceof SalaUrgencias) {
-                salasCandidatas.add(sala);
-            } else if (!requiereUrgencias && !(sala instanceof SalaUrgencias)) {
-                salasCandidatas.add(sala);
-            }
-        }
-        if (salasCandidatas.isEmpty()) {
-            throw new IllegalStateException("No hay salas disponibles para urgencia: " + urgencia);
-        }
-
-        Sala mejorSala = null;
-        LocalDateTime referenciaMejorHueco = referencia;
-        LocalDateTime horaMasTemprana = null;
-        for (Sala sala : salasCandidatas) {
-            LocalDateTime referenciaSala = referencia;
-            LocalDateTime disponibleEnSala =
-                    sala.calcularSiguienteHuecoLibre(referenciaSala, duracionMin, urgencia);
-            if (paciente != null) {
-                LocalDateTime huecoPaciente =
-                        paciente.siguienteHuecoDisponible(disponibleEnSala, duracionMin);
-                while (!huecoPaciente.equals(disponibleEnSala)) {
-                    referenciaSala = huecoPaciente;
-                    disponibleEnSala = sala.calcularSiguienteHuecoLibre(
-                            referenciaSala, duracionMin, urgencia);
-                    huecoPaciente =
-                            paciente.siguienteHuecoDisponible(disponibleEnSala, duracionMin);
-                }
-            }
-            if (horaMasTemprana == null || disponibleEnSala.isBefore(horaMasTemprana)) {
-                horaMasTemprana = disponibleEnSala;
-                mejorSala = sala;
-                referenciaMejorHueco = referenciaSala;
-            }
-        }
-        return new AsignacionHueco(mejorSala, referenciaMejorHueco, horaMasTemprana);
-    }
-
-    private static class AsignacionHueco {
-        private final Sala sala;
-        private final LocalDateTime referencia;
-        private final LocalDateTime fechaHora;
-
-        private AsignacionHueco(
-                Sala sala,
-                LocalDateTime referencia,
-                LocalDateTime fechaHora) {
-            this.sala = sala;
-            this.referencia = referencia;
-            this.fechaHora = fechaHora;
-        }
+    protected IllegalStateException sinHueco() {
+        return new IllegalStateException("No se encontró hueco con sala y personal adecuados");
     }
 }

@@ -1,40 +1,24 @@
+package hospital;
+
+import java.util.Date;
+
+/**
+ * [RF-10] Doctor especial que puede añadir salas, medicamentos, patologías y empleados.
+ * Delega en los catálogos/gestores singleton. [RF-11]
+ */
 public class Administrador extends Doctor {
-
-    private CatalogoPatologias catalogoPatologias = CatalogoPatologias.getInstancia();
-    private CatalogoMedicamentos catalogoMedicamentos = CatalogoMedicamentos.getInstancia();
-    private GestorSalas gestorSalas = GestorSalas.getInstancia();
-    private GestorEmpleados gestorEmpleados = GestorEmpleados.getInstancia();
-
-    public Administrador() {
-        super();
+    public Administrador(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono,
+                         String idEmpleado, Date fechaAlta, Especialidad especialidad) {
+        super(dni, nombre, apellidos, fechaNacimiento, telefono, idEmpleado, fechaAlta, especialidad);
     }
 
-    public void anadirMedicamento(Medicamento m) {
-        catalogoMedicamentos.anadir(m);
-    }
+    public void añadirMedicamento(Medicamento m) { CatalogoMedicamentos.getInstancia().añadirMedicamento(m); }
+    public void añadirPatologia(Patologia p) { CatalogoPatologias.getInstancia().añadirPatologia(p); }
+    public void añadirEmpleado(Empleado e) { GestorEmpleados.getInstancia().añadirEmpleado(e); }
 
-    public void anadirPatologia(Patologia p) {
-        catalogoPatologias.anadir(p);
-    }
-
-    public void anadirEmpleado(Empleado empleado) {
-        gestorEmpleados.anadirEmpleado(empleado);
-    }
-
-    public void anadirSala(Sala s) {
-        if (s == null) {
-            throw new IllegalArgumentException("La sala no puede ser nula");
-        }
-        if (gestorSalas.buscar(s.getNombre()) == null) {
-            gestorSalas.anadirSala(s);
-        } else {
-            throw new RuntimeException("Sala ya existe");
-        }
-    }
-
-    public Sala crearSala(TipoSala tipo, String nombre, int planta) {
-        Sala nuevaSala = SalaFactory.crearSala(tipo, nombre, planta);
-        anadirSala(nuevaSala);
-        return nuevaSala;
+    /** Crea una sala normal o de urgencias según el tipo. */
+    public void crearSala(TipoSala tipo, String nombre, int planta) {
+        Sala s = (tipo == TipoSala.URGENCIAS) ? new SalaUrgencias(nombre, planta) : new Sala(nombre, planta);
+        GestorSalas.getInstancia().añadirSala(s);
     }
 }

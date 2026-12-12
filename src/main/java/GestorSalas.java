@@ -1,41 +1,24 @@
+package hospital;
+
 import java.util.ArrayList;
-import java.util.Collection;
+import java.util.List;
 
+/** [RF-11] SINGLETON: gestor de las salas del hospital. */
 public class GestorSalas {
-
     private static GestorSalas instancia;
-    private Collection<Sala> salas;
+    private final List<Sala> salas = new ArrayList<>();
 
-    private GestorSalas() {
-        this.salas = new ArrayList<>();
-    }
+    private GestorSalas() { }
 
     public static GestorSalas getInstancia() {
-        if (instancia == null) {
-            instancia = new GestorSalas();
-        }
+        if (instancia == null) instancia = new GestorSalas();
         return instancia;
     }
-
     public Sala buscar(String nombre) {
-        if (nombre == null) {
-            return null;
-        }
-        for (Sala sala : salas) {
-            if (nombre.equals(sala.getNombre())) {
-                return sala;
-            }
-        }
+        for (Sala s : salas) if (s.getNombre().equalsIgnoreCase(nombre)) return s;
         return null;
     }
-
-    public void anadirSala(Sala sala) {
-        if (sala != null) {
-            salas.add(sala);
-        }
-    }
-
-    public Collection<Sala> getSalas() {
-        return salas;
-    }
+    public void añadirSala(Sala s) { if (!salas.contains(s)) salas.add(s); }
+    /** Auxiliar para el algoritmo de creación de citas. */
+    public List<Sala> getSalas() { return new ArrayList<>(salas); }
 }

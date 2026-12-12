@@ -1,47 +1,25 @@
+package hospital;
+
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Iterator;
+import java.util.List;
 
-public class CatalogoMedicamentos implements Iterable<Medicamento> {
-
-    private Collection<Medicamento> medicamentos;
+/** [RF-11] SINGLETON: único catálogo de medicamentos (lo gestiona el administrador). */
+public class CatalogoMedicamentos {
     private static CatalogoMedicamentos instancia;
+    private final List<Medicamento> medicamentos = new ArrayList<>();
 
-    private CatalogoMedicamentos() {
-        medicamentos = new ArrayList<>();
-    }
+    private CatalogoMedicamentos() { }          // constructor privado: evita más instancias
 
     public static CatalogoMedicamentos getInstancia() {
-        if (instancia == null) {
-            instancia = new CatalogoMedicamentos();
-        }
+        if (instancia == null) instancia = new CatalogoMedicamentos();
         return instancia;
     }
 
-    @Override
-    public Iterator<Medicamento> iterator() {
-        return medicamentos.iterator();
-    }
-
-    public void anadir(Medicamento medicamento) {
-        if (buscar(medicamento.getNombre()) == null) {
-            medicamentos.add(medicamento);
-        } else {
-            throw new RuntimeException("Medicamento ya existe");
-        }
-    }
-
-    public boolean contiene(Medicamento medicamento) {
-        return medicamentos.contains(medicamento);
-    }
-
+    /** Busca por nombre (sin distinguir mayúsculas). Devuelve null si no existe. */
     public Medicamento buscar(String name) {
-        for (Medicamento medicamento : this) {
-            if (Normalizador.normalizar(medicamento.getNombre())
-                    .equals(Normalizador.normalizar(name))) {
-                return medicamento;
-            }
-        }
+        for (Medicamento m : medicamentos) if (m.getNombre().equalsIgnoreCase(name)) return m;
         return null;
     }
+    public void añadirMedicamento(Medicamento m) { if (!contiene(m)) medicamentos.add(m); }
+    public boolean contiene(Medicamento m) { return medicamentos.contains(m); }
 }

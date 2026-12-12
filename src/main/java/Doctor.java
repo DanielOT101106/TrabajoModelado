@@ -1,66 +1,42 @@
+package hospital;
+
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Date;
 import java.util.List;
+import java.util.Date;
 
+/**
+ * Empleado con especialidad. Además de su cola de tratamientos (heredada) tiene una
+ * cola de citas de diagnóstico, pues solo un doctor dirige un diagnóstico. [RF-03]
+ */
 public class Doctor extends Empleado {
-
-    private final Collection<CitaDiagnostico> citasDiagnostico;
     private Especialidad especialidad;
+    private final List<CitaDiagnostico> citasDiagnostico = new ArrayList<>();
 
-    protected Doctor() {
-        super();
-        this.citasDiagnostico = new ArrayList<>();
-    }
-
-    public Doctor(
-            String idEmpleado,
-            Date fechaAlta,
-            String dni,
-            String nombre,
-            String apellidos,
-            Date fechaNacimiento,
-            String telefono,
-            Especialidad especialidad) {
-        super(idEmpleado, fechaAlta, dni, nombre, apellidos, fechaNacimiento, telefono);
-        this.citasDiagnostico = new ArrayList<>();
+    public Doctor(String dni, String nombre, String apellidos, Date fechaNacimiento, String telefono,
+                  String idEmpleado, Date fechaAlta, Especialidad especialidad) {
+        super(dni, nombre, apellidos, fechaNacimiento, telefono, idEmpleado, fechaAlta);
         this.especialidad = especialidad;
     }
 
-    public Especialidad getEspecialidad() {
-        return especialidad;
+    public Especialidad getEspecialidad() { return especialidad; }
+
+    @Override
+    public void asignarCita(Cita c) {
+        if (c instanceof CitaDiagnostico) citasDiagnostico.add((CitaDiagnostico) c);
+        else super.asignarCita(c);
     }
 
-    private void setEspecialidad(Especialidad esp) {
-        especialidad = esp;
+    /** Tratamientos + diagnósticos: la disponibilidad (en Empleado) considera ambas. */
+    @Override
+    public List<Cita> getCitas() {
+        List<Cita> todas = super.getCitas();
+        todas.addAll(citasDiagnostico);
+        return todas;
     }
 
-    void registrarCitaDiagnostico(CitaDiagnostico cita) {
-        if (!citasDiagnostico.contains(cita)) {
-            citasDiagnostico.add(cita);
-        }
+    @Override
+    public void depurarCitas() {
+        super.depurarCitas();
+        citasDiagnostico.removeIf(c -> !c.estaActiva());
     }
-
-    void eliminarCitaDiagnostico(CitaDiagnostico cita) {
-        citasDiagnostico.remove(cita);
-    }
-
-    public Collection<CitaDiagnostico> getCitasDiagnostico() {
-        return List.copyOf(citasDiagnostico);
-    }
-
-    public void realizarDiagnostico(CitaDiagnostico c, HistorialClinico h, Diagnostico d) {
-        if (c == null
-                || h == null
-                || d == null
-                || d.citadDiagnostico != c
-                || c.getDoctor() != this) {
-            throw new IllegalArgumentException(
-                    "La cita, el historial y el diagnóstico deben estar relacionados");
-        }
-        h.validarDiagnostico(d);
-        c.registrarDiagnostico(d);
-        h.registrarDiagnostico(d);
-    }
-
 }

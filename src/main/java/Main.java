@@ -1,322 +1,100 @@
-import java.time.LocalDateTime;
+package hospital;
+
+import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
-import java.util.List;
 
+/**
+ * Programa de prueba. [RF-12]
+ *
+ * TRAZABILIDAD (requisitos del enunciado):
+ *  RF-01 Registro de datos del paciente en su primera visita
+ *  RF-02 Cita de diagnóstico (fecha, sala, doctor)
+ *  RF-03 Diagnóstico: observaciones, inicio/fin, patología; 30 min; un solo doctor
+ *  RF-04 Historial clínico; patologías marcables como superadas
+ *  RF-05 Tratamiento por medicación (recetas)
+ *  RF-06 Tratamiento por intervención: personal mínimo, especialista si procede
+ *  RF-07 Urgencia grave → sala de urgencias; si no, sala normal
+ *  RF-08 Colas de citas en salas y empleados; completadas/anuladas desaparecen
+ *  RF-09 Creación de citas mediante factory method (sala, hora, personal)
+ *  RF-10 Administrador: añade salas, medicamentos, patologías y empleados
+ *  RF-11 Patrones: Singleton, Factory Method, Command
+ *  RF-12 Main de demostración
+ */
 public class Main {
+    static Date fecha(int y, int m, int d) {
+        Calendar c = Calendar.getInstance(); c.set(y, m - 1, d, 0, 0, 0); return c.getTime();
+    }
+    static void titulo(String t) { System.out.println("\n=== " + t + " ==="); }
+
     public static void main(String[] args) {
-        Administrador administrador = new Administrador();
-        CatalogoMedicamentos catalogoMedicamentos = CatalogoMedicamentos.getInstancia();
-        CatalogoPatologias catalogoPatologias = CatalogoPatologias.getInstancia();
-        Paciente paciente = new Paciente(
-                "07718234H", "Ana", "García López", "21/12/2006", "62314661");
-        Doctor doctor = new Doctor(
-                "D-101", new Date(), "12345678A", "Luis", "Pérez",
-                Fechas.parsear("12/03/1980"), "600123456", Especialidad.MEDICINA_GENERAL);
-        Doctor doctorTraumatologo = new Doctor(
-                "D-102", new Date(), "23456789B", "Elena", "Sánchez",
-                Fechas.parsear("18/07/1978"), "600123457", Especialidad.TRAUMATOLOGO);
-        Doctor doctorCardiologo = new Doctor(
-                "D-103", new Date(), "34567890C", "Pablo", "Díaz",
-                Fechas.parsear("27/11/1982"), "600123458", Especialidad.CARDIOLOGO);
-        Enfermero enfermero = new Enfermero(
-                "E-204", new Date(), "87654321B", "Marta", "Ruiz",
-                Fechas.parsear("05/06/1985"), "600654321", "Consultas");
-        Enfermero enfermeroUrgencias = new Enfermero(
-                "E-205", new Date(), "98765432C", "Sergio", "López",
-                Fechas.parsear("14/02/1987"), "600654322", "Urgencias");
-        administrador.anadirEmpleado(doctor);
-        administrador.anadirEmpleado(doctorTraumatologo);
-        administrador.anadirEmpleado(doctorCardiologo);
-        administrador.anadirEmpleado(enfermero);
-        administrador.anadirEmpleado(enfermeroUrgencias);
-        demostrarDisponibilidad(doctorCardiologo);
-        demostrarSinDoctoresDisponibles(List.of(doctor, doctorTraumatologo, doctorCardiologo));
+        Date hoy = new Date();
 
-        Patologia fractura = new Patologia(
-                Urgencia.ALTA,
-                "Fractura de muñeca",
-                "Fractura no desplazada",
-                CategoriaGeneral.HuesoRoto,
-                Especialidad.TRAUMATOLOGO);
-        Patologia lumbalgia = new Patologia(
-                Urgencia.MEDIA,
-                "Lumbalgia",
-                "Dolor lumbar sin complicaciones",
-                CategoriaGeneral.Ejemplo,
-                Especialidad.MEDICINA_GENERAL);
-        Medicamento ibuprofeno = new Medicamento("Ibuprofeno", true);
-        Medicamento paracetamol = new Medicamento("Paracetamol", false);
-        administrador.anadirPatologia(fractura);
-        administrador.anadirPatologia(lumbalgia);
-        administrador.anadirMedicamento(ibuprofeno);
-        administrador.anadirMedicamento(paracetamol);
+        titulo("[RF-10] El administrador configura el hospital");
+        Administrador admin = new Administrador("00000000A", "Marta", "Ruiz", fecha(1975, 3, 12), "600000000",
+                "E-001", hoy, Especialidad.MEDICINA_GENERAL);
+        admin.añadirEmpleado(admin);   // el admin también es doctor y puede atender
+        admin.crearSala(TipoSala.NORMAL, "Consulta 1", 1);
+        admin.crearSala(TipoSala.NORMAL, "Consulta 2", 1);
+        admin.crearSala(TipoSala.URGENCIAS, "Urgencias A", 0);
+        admin.añadirEmpleado(new Doctor("11111111B", "Pablo", "Lara", fecha(1980, 5, 2), "611111111", "E-002", hoy, Especialidad.TRAUMATOLOGO));
+        admin.añadirEmpleado(new Doctor("22222222C", "Elena", "Gil", fecha(1983, 8, 9), "622222222", "E-003", hoy, Especialidad.CARDIOLOGO));
+        admin.añadirEmpleado(new Enfermero("33333333D", "Rosa", "Mora", fecha(1990, 1, 20), "633333333", "E-004", hoy));
+        admin.añadirEmpleado(new Enfermero("44444444E", "Luis", "Vega", fecha(1992, 11, 3), "644444444", "E-005", hoy));
+        admin.añadirMedicamento(new Medicamento("paracetamol", false));
+        admin.añadirMedicamento(new Medicamento("jarabe", false));
+        admin.añadirPatologia(new Patologia("Gripe", "Infección vírica", Urgencia.BAJA, CategoriaGeneral.Ejemplo, Especialidad.SIN_ESPECIALIDAD));
+        admin.añadirPatologia(new Patologia("Fractura de tibia", "Rotura ósea", Urgencia.ALTA, CategoriaGeneral.HuesoRoto, Especialidad.TRAUMATOLOGO));
+        System.out.println("Salas, empleados, medicamentos y patologías añadidos.");
 
-        Sala salaGeneral = administrador.crearSala(TipoSala.NORMAL, "Consulta 1", 1);
-        Sala salaUrgencias = administrador.crearSala(TipoSala.URGENCIAS, "Urgencias 1", 1);
+        titulo("[RF-01][RF-02][RF-08][RF-09] Tres pacientes piden cita de diagnóstico a la vez");
+        Paciente ana = new Paciente("55555555F", "Ana", "Pérez", fecha(1995, 4, 4), "655555555");   // RF-01
+        Paciente bea = new Paciente("66666666G", "Bea", "Sanz", fecha(1988, 6, 6), "666666666");
+        Paciente carlos = new Paciente("77777777H", "Carlos", "Ortiz", fecha(1970, 9, 9), "677777777");
+        ana.asignarCitaDiagnostico();
+        bea.asignarCitaDiagnostico();
+        carlos.asignarCitaDiagnostico();   // 2 salas normales → a Carlos le toca el hueco siguiente
+        System.out.println(ana.getCitas().get(0));
+        System.out.println(bea.getCitas().get(0));
+        System.out.println(carlos.getCitas().get(0));
 
-        demostrarCatalogos(
-                administrador,
-                catalogoMedicamentos,
-                catalogoPatologias);
-        demostrarRechazoDeDuplicados(administrador);
-        demostrarPrioridadDeCitas(paciente, doctorCardiologo, salaUrgencias);
+        titulo("Carlos cancela y se libera su hueco (se depura al crear otra cita) [RF-08]");
+        carlos.getCitas().get(0).cancelar();
+        Paciente dani = new Paciente("88888888J", "Dani", "Cano", fecha(2000, 2, 2), "688888888");
+        dani.asignarCitaDiagnostico();
+        System.out.println(dani.getCitas().get(0));
 
-        System.out.println("\n--- Diagnóstico, tratamiento e historial ---");
-        CitaDiagnostico citaDiagnostico = paciente.solicitarCitaDiagnostico(
-                30, Urgencia.BAJA);
-        citaDiagnostico.reprogramar(citaDiagnostico.getFechaHora().plusMinutes(5));
-        Diagnostico diagnostico = new Diagnostico(
-                paciente.getHistorial(),
-                citaDiagnostico,
-                fractura,
-                null,
-                Fechas.formatear(new Date()),
-                "Dolor e inflamación",
-                "Movilidad conservada",
-                EstadoEnfermedad.ACTIVA);
-        citaDiagnostico.registrarDiagnostico(diagnostico);
-        citaDiagnostico.getDoctor().realizarDiagnostico(
-                citaDiagnostico, paciente.getHistorial(), diagnostico);
-        System.out.println("Doctor asignado al diagnóstico: "
-                + citaDiagnostico.getDoctor().getEspecialidad());
+        titulo("[RF-03][RF-04][RF-05] Ana: diagnóstico y tratamiento con medicación");
+        CitaDiagnostico citaAna = (CitaDiagnostico) ana.getCitas().get(0);
+        citaAna.marcarCompletado();                                               // Ana.citas[0].marcarCompletado()
+        Patologia gripe = CatalogoPatologias.getInstancia().buscar("Gripe");
+        Diagnostico dAna = new Diagnostico("Fiebre y tos", "Reposo e hidratación", gripe, citaAna.getFechaHora());
+        citaAna.registrarDiagnostico(dAna);
+        ana.getHistorial().registrarDiagnostico(dAna);                            // historial.registrarDiagnostico(...)
+        CatalogoMedicamentos cat = CatalogoMedicamentos.getInstancia();
+        ana.getHistorial().get(0).ejecutarTratamiento(ana,
+                new TratamientoMedicacion(Arrays.asList(cat.buscar("paracetamol"), cat.buscar("jarabe"))));
+        System.out.println("Recetas de Ana: " + ana.getRecetasAsignadas());
+        System.out.println("Diagnósticos activos de Ana: " + ana.getHistorial().getDiagnosticosActivos());
 
-        System.out.println("Patologías asociadas a la cita: "
-                + nombres(citaDiagnostico.obtenerPatologias()));
-        System.out.println("Patologías activas: "
-                + nombres(paciente.getHistorial().getPatologiasActivas()));
+        titulo("[RF-06][RF-07] Bea: fractura grave → tratamiento en sala de urgencias con traumatólogo");
+        CitaDiagnostico citaBea = (CitaDiagnostico) bea.getCitas().get(0);
+        citaBea.marcarCompletado();
+        Patologia fractura = CatalogoPatologias.getInstancia().buscar("Fractura de tibia");
+        Diagnostico dBea = new Diagnostico("Dolor intenso en pierna", "Fractura confirmada", fractura, citaBea.getFechaHora());
+        citaBea.registrarDiagnostico(dBea);
+        bea.getHistorial().registrarDiagnostico(dBea);
+        dBea.ejecutarTratamiento(bea, new TratamientoIntervencion(3, fractura));
+        System.out.println(bea.getCitas().get(bea.getCitas().size() - 1));
 
-        Tratamiento tratamiento = new Tratamiento(new Date(), null, diagnostico);
-        tratamiento.setFechas(
-                null,
-                Fechas.formatear(Date.from(
-                        java.time.LocalDate.now().plusDays(30)
-                                .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant())));
-        tratamiento.anadirMedicamento(ibuprofeno);
-        CitaTratamiento citaTratamiento = paciente.solicitarCitaTratamiento(20, 2);
-        enfermero.atenderCita(citaTratamiento);
-        System.out.println("Equipo de tratamiento específico: "
-                + citaTratamiento.getEmpleados().size()
-                + " profesionales (incluye al doctor especialista)");
-        System.out.println("Incluye traumatólogo y enfermero: "
-                + citaTratamiento.getEmpleados().stream()
-                        .anyMatch(personal -> personal instanceof Doctor asignado
-                                && asignado.getEspecialidad() == Especialidad.TRAUMATOLOGO)
-                + " / "
-                + citaTratamiento.getEmpleados().stream()
-                        .anyMatch(Enfermero.class::isInstance));
-        diagnostico.cerrar();
+        titulo("[RF-06] Ana (gripe, sin especialidad) recibe intervención con personal cualquiera");
+        dAna.ejecutarTratamiento(ana, new TratamientoIntervencion(2, gripe));
+        System.out.println(ana.getCitas().get(ana.getCitas().size() - 1));
 
-        CitaDiagnostico citaSinTratamiento = CitaFactory.crearCitaDiagnostico(
-                paciente, 20, doctorTraumatologo, Urgencia.BAJA);
-        Diagnostico diagnosticoSinTratamiento = new Diagnostico(
-                paciente.getHistorial(),
-                citaSinTratamiento,
-                lumbalgia,
-                null,
-                Fechas.formatear(new Date()),
-                "Dolor lumbar",
-                "Sin signos de alarma",
-                EstadoEnfermedad.ACTIVA);
-        citaSinTratamiento.registrarDiagnostico(diagnosticoSinTratamiento);
-        citaSinTratamiento.getDoctor().realizarDiagnostico(
-                citaSinTratamiento,
-                paciente.getHistorial(),
-                diagnosticoSinTratamiento);
-        System.out.println("Doctor de otra especialidad asignado al diagnóstico: "
-                + citaSinTratamiento.getDoctor().getEspecialidad());
-        diagnosticoSinTratamiento.cerrar();
-
-        demostrarTratamientosGenerales(paciente, lumbalgia, enfermero, doctor);
-        demostrarFaltaDePersonal(paciente, tratamiento);
-
-        System.out.println("Cita de diagnóstico: " + citaDiagnostico.getEstado());
-        System.out.println("Cita de tratamiento: " + citaTratamiento.getEstado());
-        System.out.println("Cierre sin tratamiento: " + diagnosticoSinTratamiento.getFechaFin());
-        System.out.println("Patologías pasadas: "
-                + nombres(paciente.getHistorial().getPatologiasPasadas()));
-        System.out.println("Citas registradas en el paciente: " + paciente);
-
-        System.out.println("\n--- Cancelación y limpieza de sala ---");
-        CitaDiagnostico citaCancelada = paciente.solicitarCitaDiagnostico(
-                15, Urgencia.BAJA);
-        citaCancelada.cancelar();
-        int citasAntesDeLimpiar = salaGeneral.getCitas().size();
-        salaGeneral.limpiarCitasFinalizadas();
-        System.out.println("Estado de cita cancelada: " + citaCancelada.getEstado());
-        System.out.println("Citas retiradas de la sala: "
-                + (citasAntesDeLimpiar - salaGeneral.getCitas().size()));
-        System.out.println("Sala encontrada por gestor: "
-                + (GestorSalas.getInstancia().buscar("Consulta 1") != null));
-        System.out.println("Próximo hueco normal: "
-                + salaGeneral.obtenerSiguienteHuecoLibre(
-                        LocalDateTime.now(), 30, Urgencia.BAJA));
-        System.out.println("Citas de diagnóstico asignadas al doctor general: "
-                + doctor.getCitasDiagnostico().size());
-        System.out.println("Citas de tratamiento registradas para el doctor general: "
-                + doctor.getCitasTratamiento().size());
-    }
-
-    private static void demostrarDisponibilidad(Doctor doctor) {
-        LocalDateTime inicio = LocalDateTime.now().plusDays(1);
-        CitaDiagnostico ocupacion = new CitaDiagnostico(
-                null, null, inicio, 60, doctor, Urgencia.BAJA);
-        doctor.asignarCita(ocupacion);
-        boolean bloqueaSolapamiento = !doctor.estaDisponible(inicio.plusMinutes(30), 15);
-        ocupacion.cancelar();
-        boolean liberaTrasCancelar = doctor.estaDisponible(inicio.plusMinutes(30), 15);
-        System.out.println("Disponibilidad detecta solapamiento y cancelación: "
-                + bloqueaSolapamiento + " / " + liberaTrasCancelar);
-    }
-
-    private static void demostrarSinDoctoresDisponibles(List<Doctor> doctores) {
-        LocalDateTime inicio = LocalDateTime.now().plusDays(2);
-        List<CitaDiagnostico> ocupaciones = doctores.stream()
-                .map(doctor -> new CitaDiagnostico(
-                        null, null, inicio, 60, doctor, Urgencia.BAJA))
-                .toList();
-        for (int i = 0; i < doctores.size(); i++) {
-            doctores.get(i).asignarCita(ocupaciones.get(i));
-        }
-        boolean noHayDoctores = GestorEmpleados.getInstancia()
-                .buscarDoctoresDisponibles(inicio, 30)
-                .isEmpty();
-        ocupaciones.forEach(CitaDiagnostico::cancelar);
-        System.out.println("El gestor detecta que no hay doctores disponibles: " + noHayDoctores);
-    }
-
-    private static void demostrarTratamientosGenerales(
-            Paciente paciente,
-            Patologia patologiaGeneral,
-            Enfermero enfermero,
-            Doctor doctor) {
-        System.out.println("\n--- Tratamientos generales con doctor o enfermero ---");
-        Diagnostico diagnosticoDoctor = crearDiagnostico(paciente, patologiaGeneral);
-        Tratamiento tratamientoDoctor = new Tratamiento(new Date(), null, diagnosticoDoctor);
-        CitaTratamiento citaConDoctor = CitaFactory.crearCitaTratamiento(
-                paciente, 15, tratamientoDoctor, List.of(doctor));
-        System.out.println("Tratamiento general asignado a doctor: "
-                + (citaConDoctor.getEmpleados().iterator().next() instanceof Doctor));
-        diagnosticoDoctor.cerrar();
-
-        Diagnostico diagnosticoEnfermero = crearDiagnostico(paciente, patologiaGeneral);
-        Tratamiento tratamientoEnfermero =
-                new Tratamiento(new Date(), null, diagnosticoEnfermero);
-        CitaTratamiento citaConEnfermero = CitaFactory.crearCitaTratamiento(
-                paciente, 15, tratamientoEnfermero, List.of(enfermero));
-        System.out.println("Tratamiento general asignado solo a enfermero: "
-                + (citaConEnfermero.getEmpleados().iterator().next() instanceof Enfermero));
-    }
-
-    private static Diagnostico crearDiagnostico(Paciente paciente, Patologia patologia) {
-        CitaDiagnostico cita = paciente.solicitarCitaDiagnostico(10, Urgencia.BAJA);
-        Diagnostico diagnostico = new Diagnostico(
-                paciente.getHistorial(),
-                cita,
-                patologia,
-                null,
-                Fechas.formatear(new Date()),
-                "Seguimiento",
-                "Sin complicaciones",
-                EstadoEnfermedad.ACTIVA);
-        cita.registrarDiagnostico(diagnostico);
-        cita.getDoctor().realizarDiagnostico(cita, paciente.getHistorial(), diagnostico);
-        return diagnostico;
-    }
-
-    private static void demostrarFaltaDePersonal(Paciente paciente, Tratamiento tratamiento) {
-        System.out.println("\n--- Falta de personal para un tratamiento específico ---");
-        boolean solicitudRechazada = false;
-        try {
-            CitaFactory.crearCitaTratamiento(paciente, 15, tratamiento, 6);
-        } catch (IllegalStateException exception) {
-            solicitudRechazada = true;
-            System.out.println("Solicitud rechazada: " + exception.getMessage());
-        }
-        System.out.println("No se agenda sin equipo suficiente: " + solicitudRechazada);
-    }
-
-    private static void demostrarCatalogos(
-            Administrador administrador,
-            CatalogoMedicamentos catalogoMedicamentos,
-            CatalogoPatologias catalogoPatologias) {
-        System.out.println("--- Catálogos y normalización ---");
-        System.out.println("Medicamento encontrado: "
-                + catalogoMedicamentos.buscar(" ibuprofeno ").getNombre());
-        System.out.println("Búsqueda inexistente: "
-                + (catalogoMedicamentos.buscar("medicamento inexistente") == null));
-        System.out.println("Patología encontrada: "
-                + catalogoPatologias.buscar("fractura de muñeca").getName());
-        Patologia patologiaEquivalente = new Patologia(
-                Urgencia.ALTA,
-                "FRACTURA DE MUÑECA",
-                "Coincide por nombre normalizado",
-                CategoriaGeneral.HuesoRoto,
-                Especialidad.TRAUMATOLOGO);
-        System.out.println("Búsqueda por patología equivalente: "
-                + (catalogoPatologias.buscar(patologiaEquivalente) != null));
-        System.out.println("Requiere receta: "
-                + catalogoMedicamentos.buscar("ibuprofeno").isRequiereReceta());
-        System.out.println("No requiere receta: "
-                + !catalogoMedicamentos.buscar("paracetamol").isRequiereReceta());
-    }
-
-    private static void demostrarRechazoDeDuplicados(Administrador administrador) {
-        boolean medicamentoDuplicadoRechazado = false;
-        try {
-            administrador.anadirMedicamento(new Medicamento("IBUPROFENO", true));
-        } catch (RuntimeException exception) {
-            if (!"Medicamento ya existe".equals(exception.getMessage())) {
-                throw exception;
-            }
-            medicamentoDuplicadoRechazado = true;
-        }
-
-        boolean salaDuplicadaRechazada = false;
-        try {
-            administrador.anadirSala(new Sala("Consulta 1", 1));
-        } catch (RuntimeException exception) {
-            if (!"Sala ya existe".equals(exception.getMessage())) {
-                throw exception;
-            }
-            salaDuplicadaRechazada = true;
-        }
-
-        System.out.println("Catálogo rechaza medicamentos duplicados: "
-                + medicamentoDuplicadoRechazado);
-        System.out.println("Gestor rechaza salas duplicadas: " + salaDuplicadaRechazada);
-    }
-
-    private static void demostrarPrioridadDeCitas(
-            Paciente paciente,
-            Doctor doctor,
-            Sala salaUrgencias) {
-        System.out.println("\n--- Salas y prioridad de citas ---");
-        LocalDateTime citaBajaInicial = LocalDateTime.now().plusMinutes(10);
-        CitaDiagnostico citaBaja = new CitaDiagnostico(
-                null,
-                salaUrgencias,
-                citaBajaInicial,
-                20,
-                null,
-                Urgencia.BAJA);
-        salaUrgencias.agregarCitaACola(citaBaja);
-
-        CitaDiagnostico citaUrgente = CitaFactory.crearCitaDiagnostico(
-                paciente, 30, doctor, Urgencia.ALTA);
-        System.out.println("Cita urgente programada: " + citaUrgente.getFechaHora());
-        System.out.println("Cita de baja prioridad desplazada: "
-                + citaBaja.getFechaHora());
-        System.out.println("La cita urgente usa sala de urgencias: "
-                + (citaUrgente.getSala() instanceof SalaUrgencias));
-
-        LocalDateTime inicioUrgente = citaUrgente.getFechaHora();
-        salaUrgencias.obtenerSiguienteHuecoLibre(
-                inicioUrgente.minusMinutes(5), 30, Urgencia.ALTA);
-        System.out.println("La cita urgente conserva su hora ante otra urgente: "
-                + citaUrgente.getFechaHora().equals(inicioUrgente));
-    }
-
-    private static List<String> nombres(List<Patologia> patologias) {
-        return patologias.stream().map(Patologia::getName).toList();
+        titulo("[RF-04] Ha pasado un tiempo y Ana se curó");
+        Calendar c = Calendar.getInstance(); c.add(Calendar.DAY_OF_MONTH, 10);
+        ana.getHistorial().get(0).darAlta(c.getTime());                           // darAlta(systemdate)
+        System.out.println("Activos: " + ana.getHistorial().getDiagnosticosActivos()
+                + " | Pasados: " + ana.getHistorial().getDiagnosticosPasados());
     }
 }

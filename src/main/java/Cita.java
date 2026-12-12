@@ -1,156 +1,55 @@
-import java.time.LocalDateTime;
+package hospital;
 
-enum EstadoCita {
-    PROGRAMADA,
-    REALIZADA,
-    CANCELADA
-}
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
+/**
+ * Cita abstracta: fecha/hora de inicio, duración en minutos y estado. [RF-08]
+ * Se crea siempre mediante una CitaFactory. [RF-09]
+ */
 public abstract class Cita {
-
-    private Paciente paciente;
-    private Sala sala;
-    private LocalDateTime fechaHora;
+    private Date fechaHora;
     private int duracionMin;
     private EstadoCita estado;
+    private Sala sala;
+    private Paciente paciente;
 
-    public Cita() {
-        this.estado = EstadoCita.PROGRAMADA;
-    }
-
-    public Cita(
-            Paciente paciente,
-            Sala sala,
-            LocalDateTime fechaHora,
-            int duracionMin) {
-        ReglasDominio.validarDuracion(duracionMin);
-        validarFechaHora(fechaHora);
-        this.paciente = paciente;
-        this.sala = sala;
+    protected Cita(Date fechaHora, int duracionMin, Sala sala, Paciente paciente) {
         this.fechaHora = fechaHora;
         this.duracionMin = duracionMin;
+        this.sala = sala;
+        this.paciente = paciente;
         this.estado = EstadoCita.PROGRAMADA;
     }
 
-    public void cancelar() {
-        this.estado = EstadoCita.CANCELADA;
+    /** Anula la cita; desaparecerá de las colas en la siguiente depuración. [RF-08] */
+    public void cancelar() { estado = EstadoCita.CANCELADA; }
+
+    /** Cambia la fecha/hora y la deja programada. (No revalida disponibilidad.) */
+    public void reprogramar(Date fechaHora) { this.fechaHora = fechaHora; this.estado = EstadoCita.PROGRAMADA; }
+
+    /** Marca la cita como realizada; saldrá de las colas en la siguiente depuración. [RF-08] */
+    public void marcarCompletado() { estado = EstadoCita.REALIZADA; }
+
+    public Paciente getPaciente() { return paciente; }
+    public Sala getSala() { return sala; }
+    public Date getFechaHora() { return fechaHora; }
+    public int getDuracionMin() { return duracionMin; }
+    public EstadoCita getEstado() { return estado; }
+
+    // --- auxiliares ---
+    boolean estaActiva() { return estado == EstadoCita.PROGRAMADA; }
+
+    /** True si [inicio, inicio+min) se solapa con esta cita. */
+    boolean solapaCon(Date inicio, int min) {
+        long s1 = fechaHora.getTime(), e1 = s1 + duracionMin * 60000L;
+        long s2 = inicio.getTime(),    e2 = s2 + min * 60000L;
+        return s1 < e2 && s2 < e1;
     }
 
-    public void reprogramar(LocalDateTime fechaHora) {
-        reprogramar(fechaHora, true);
-    }
-
-    void reprogramarPorSala(LocalDateTime fechaHora) {
-        reprogramar(fechaHora, false);
-    }
-
-    private void reprogramar(LocalDateTime fechaHora, boolean validarSala) {
-        validarFechaHora(fechaHora);
-        if (estado == EstadoCita.PROGRAMADA) {
-            if (paciente != null) {
-                paciente.validarDisponibilidadCita(fechaHora, duracionMin, this);
-            }
-            if (validarSala && sala != null) {
-                sala.validarDisponibilidadCita(fechaHora, duracionMin, this);
-            }
-            if (this instanceof CitaDiagnostico citaDiagnostico
-                    && citaDiagnostico.getDoctor() != null) {
-                citaDiagnostico.getDoctor()
-                        .validarDisponibilidadCita(fechaHora, duracionMin, this);
-            }
-            if (this instanceof CitaTratamiento citaTratamiento) {
-                for (Empleado empleado : citaTratamiento.getEmpleados()) {
-                    empleado.validarDisponibilidadCita(fechaHora, duracionMin, this);
-                }
-            }
-        }
-        this.fechaHora = fechaHora;
-    }
-
-    public void marcarCompletada() {
-        this.estado = EstadoCita.REALIZADA;
-    }
-
-    public Paciente getPaciente() {
-        return paciente;
-    }
-
-    public void setPaciente(Paciente paciente) {
-        if (this.paciente == paciente) {
-            registrarPaciente();
-            return;
-        }
-        validarPersonalPaciente(paciente);
-        if (estado == EstadoCita.PROGRAMADA && paciente != null) {
-            paciente.validarCita(this);
-        }
-        if (this.paciente != null) {
-            this.paciente.eliminarCita(this);
-        }
-        this.paciente = paciente;
-        registrarPaciente();
-    }
-
-    private void validarPersonalPaciente(Paciente paciente) {
-        if (paciente == null) {
-            return;
-        }
-        if (this instanceof CitaDiagnostico citaDiagnostico
-                && citaDiagnostico.getDoctor() != null
-                && citaDiagnostico.getDoctor().getDni().equals(paciente.getDni())) {
-            throw new IllegalArgumentException("El doctor no puede ser el propio paciente");
-        }
-        if (this instanceof CitaTratamiento citaTratamiento
-                && citaTratamiento.getEmpleados().stream()
-                        .anyMatch(empleado -> empleado.getDni().equals(paciente.getDni()))) {
-            throw new IllegalArgumentException("El empleado no puede ser el propio paciente");
-        }
-    }
-
-    private static void validarFechaHora(LocalDateTime fechaHora) {
-        if (fechaHora == null || fechaHora.getYear() < 1) {
-            throw new IllegalArgumentException(
-                    "La fecha y hora de la cita deben ser válidas y obligatorias");
-        }
-    }
-
-    public Sala getSala() {
-        return sala;
-    }
-
-    public void setSala(Sala sala) {
-        if (this.sala == sala) {
-            return;
-        }
-        if (estado == EstadoCita.PROGRAMADA
-                && sala != null && fechaHora != null && duracionMin > 0) {
-            sala.validarDisponibilidadCita(fechaHora, duracionMin, this);
-        }
-        if (this.sala != null) {
-            this.sala.eliminarCita(this);
-        }
-        this.sala = sala;
-        if (estado == EstadoCita.PROGRAMADA
-                && sala != null && fechaHora != null && duracionMin > 0) {
-            sala.agregarCitaACola(this);
-        }
-    }
-
-    public LocalDateTime getFechaHora() {
-        return fechaHora;
-    }
-
-    public int getDuracionMin() {
-        return duracionMin;
-    }
-
-    public EstadoCita getEstado() {
-        return estado;
-    }
-
-    protected void registrarPaciente() {
-        if (paciente != null) {
-            paciente.registrarCita(this);
-        }
+    @Override
+    public String toString() {
+        return new SimpleDateFormat("dd/MM/yyyy HH:mm").format(fechaHora) + " " + duracionMin + "min, "
+                + sala + ", paciente " + paciente + " [" + estado + "]";
     }
 }
