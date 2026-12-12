@@ -47,11 +47,13 @@ public abstract class CitaFactory {
     /** Comprobamos que el paciente esté libre*/
     protected boolean pacienteLibre(Paciente paciente, Date inicio, int minutos) {
         long ini = inicio.getTime();
+        if(minutos == 0) throw new IllegalArgumentException("La duracion de la cita debe ser mayor que cero");
         long fin = ini + minutos * 60000L;
         for (Cita c : paciente.getCitas()) {
+            if (c.getEstado() == EstadoCita.CANCELADA) continue;   // las canceladas no cuentan
             long iniOtra = c.getFechaHora().getTime();
             long finOtra = iniOtra + c.getDuracionMin() * 60000L;
-            if (ini < finOtra && fin > iniOtra) return false;   // se solapan
+            if (ini < finOtra && fin > iniOtra) return false;
         }
         return true;
     }

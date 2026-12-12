@@ -20,6 +20,9 @@ public abstract class Persona {
         this.nombre = nombre;
         this.apellidos = apellidos;
         this.fechaNacimiento = fechaNacimiento;
+        if (Integer.parseInt(telefono) <= 0) {
+            throw new IllegalArgumentException("Teléfono no válido:" + telefono);
+        }
         this.telefono = telefono;
     }
 
@@ -31,11 +34,19 @@ public abstract class Persona {
 
 
     /** Comprueba formato (8 dígitos + letra) y que la letra de control sea correcta. */
-    public static boolean dniValido(String dni) {
+    private static boolean dniValido(String dni) {
         if (dni == null || !dni.matches("\\d{8}[A-Za-z]")) return false;
         int numero = Integer.parseInt(dni.substring(0, 8));
         char letra = Character.toUpperCase(dni.charAt(8));
         return LETRAS_DNI.charAt(numero % 23) == letra;
+    }
+
+    private static boolean formatoFechaNacimientoValido(String fecha) {
+        if (fecha == null || !fecha.matches("\\d{2}/\\d{2}/\\d{4}")) return false;
+        int dia  = Integer.parseInt(fecha.substring(0, 2));
+        int mes  = Integer.parseInt(fecha.substring(3, 5));
+        int anio = Integer.parseInt(fecha.substring(6, 10));
+        return dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12 && anio >= 1900;
     }
 
     @Override
