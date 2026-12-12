@@ -17,7 +17,7 @@ public class CitaDiagnosticoFactory extends CitaFactory {
             Sala sala = buscarSalaLibre(t, duracionMin, false);      // diagnóstico en sala normal
             if (sala == null) continue;
             for (Empleado e : GestorEmpleados.getInstancia().buscarDisponibles(t, duracionMin)) {
-                if (e instanceof Doctor) {                           // [RF-03] solo un doctor
+                if (e instanceof Doctor && !e.getDni().equals(paciente.getDni())) {                           // [RF-03] solo un doctor
                     CitaDiagnostico c = new CitaDiagnostico(t, duracionMin, sala, paciente, (Doctor) e);
                     sala.añadirCita(c);                              // encolar en sala y doctor [RF-08]
                     e.asignarCita(c);

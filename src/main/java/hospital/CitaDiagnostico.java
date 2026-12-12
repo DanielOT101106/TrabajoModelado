@@ -20,6 +20,7 @@ public class CitaDiagnostico extends Cita {
     public void registrarDiagnostico(Diagnostico d) {
         diagnosticos.add(d);
         d.setCitaDiagnostico(this);
+        this.marcarCompletado();
     }
     public Doctor getDoctor() { return doctor; }
     public List<Diagnostico> getDiagnosticos() { return Collections.unmodifiableList(diagnosticos); }
