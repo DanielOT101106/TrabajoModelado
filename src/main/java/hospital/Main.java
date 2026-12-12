@@ -54,7 +54,6 @@ public class Main {
         carlos.asignarCitaDiagnostico();   // 2 salas normales → a Carlos le toca el hueco siguiente
         System.out.println(ana.getCitas().get(0));
         System.out.println(bea.getCitas().get(0));
-        System.out.println(carlos.getCitas().get(0));
 
         titulo("Carlos cancela y se libera su hueco (se depura al crear otra cita) [RF-08]");
         carlos.getCitas().get(0).cancelar();
@@ -64,10 +63,10 @@ public class Main {
 
         titulo("[RF-03][RF-04][RF-05] Ana: diagnóstico y tratamiento con medicación");
         CitaDiagnostico citaAna = (CitaDiagnostico) ana.getCitas().get(0);
-        citaAna.marcarCompletado();                                               // Ana.citas[0].marcarCompletado()
         Patologia gripe = CatalogoPatologias.getInstancia().buscar("Gripe");
         Diagnostico dAna = new Diagnostico("Fiebre y tos", "Reposo e hidratación", gripe, citaAna.getFechaHora(), ana);
         citaAna.registrarDiagnostico(dAna);
+        System.out.println(ana.getCitas().get(0));                              // Imprimimos diagnóstico para comprobar que la cita se marca como realizada
         ana.getHistorial().añadorDiagnosticoAHistorial(dAna);                            // historial.registrarDiagnostico(...)
         CatalogoMedicamentos cat = CatalogoMedicamentos.getInstancia();
         ana.getHistorial().get(0).ejecutarTratamiento(ana,
