@@ -76,7 +76,6 @@ public class Main {
 
         titulo("[RF-06][RF-07] Bea: fractura grave → tratamiento en sala de urgencias con traumatólogo");
         CitaDiagnostico citaBea = (CitaDiagnostico) bea.getCitas().get(0);
-        citaBea.marcarCompletado();
         Patologia fractura = CatalogoPatologias.getInstancia().buscar("Fractura de tibia");
         Diagnostico dBea = new Diagnostico("Dolor intenso en pierna", "Fractura confirmada", fractura, citaBea.getFechaHora(), bea);
         citaBea.registrarDiagnostico(dBea);
