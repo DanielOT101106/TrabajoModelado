@@ -19,7 +19,16 @@ public class GestorEmpleados {
         for (Empleado e : empleados) if (e.getDni().equals(dni)) return e;
         return null;
     }
-    public void añadirEmpleado(Empleado e) { if (!empleados.contains(e)) empleados.add(e); }
+    public void añadirEmpleado(Empleado e) {
+        if (!empleados.contains(e)) {
+            // idEmpleadoUnico: ningún otro empleado tiene el mismo idEmpleado
+            // (se comprueba antes de añadir para no dejar un duplicado en la lista)
+            for (Empleado otro : empleados)
+                assert otro.getIdEmpleado() == null || !otro.getIdEmpleado().equals(e.getIdEmpleado())
+                        : "idEmpleadoUnico: idEmpleado repetido (" + e.getIdEmpleado() + ") entre " + otro + " y " + e;
+            empleados.add(e);
+        }
+    }
 
     /** Empleados sin citas programadas que solapen con [fechaInicio, fechaInicio+minutos). */
     public List<Empleado> buscarDisponibles(Date fechaInicio, int minutos) {
